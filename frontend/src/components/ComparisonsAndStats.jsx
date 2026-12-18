@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { Scale, Info } from 'lucide-react';
 
-// Compare Systems (DEC-052): computed from the official runs themselves, so the numbers match
-// reports/benchmark_report.md. Confidence intervals and significance tests live in eval/stats_report.md.
+// Compare Systems (DEC-052, DEC-060): computed from the official benchmark rows (eval/benchmark_manifest.json,
+// via /api/benchmark/official), so the numbers match results.csv and the paper. Tests live in the paper and DECISIONS.md.
 const SYSTEMS = [
   { id: 'mas', name: 'MAS' },
   { id: 'chatdev', name: 'ChatDev' },
   { id: 'single', name: 'Single agent' },
+  { id: 'icoder', name: 'iCoder-style (our reimpl.)' },
 ];
 
 const METRICS = [
@@ -22,7 +23,7 @@ const mean = (vals) => (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.len
 export default function ComparisonsAndStats({ runs }) {
   const data = useMemo(() => {
     // Ablation runs (A1-A4) are deliberately weakened MAS variants: never mixed into the comparison.
-    const scored = (runs || []).filter((r) => r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED' && (r.ablation || 'A0') === 'A0');
+    const scored = (runs || []).filter((r) => r.quality != null && (r.ablation || 'A0') === 'A0');
     const bySys = {};
     for (const s of SYSTEMS) {
       const rows = scored.filter((r) => r.system === s.id);
@@ -47,7 +48,7 @@ export default function ComparisonsAndStats({ runs }) {
       }
       return { win, loss, tie };
     };
-    return { bySys, h2h: { chatdev: h2h('chatdev'), single: h2h('single') } };
+    return { bySys, h2h: { chatdev: h2h('chatdev'), single: h2h('single'), icoder: h2h('icoder') } };
   }, [runs]);
 
   const shown = SYSTEMS.filter((s) => data.bySys[s.id].rows.length > 0);
@@ -61,7 +62,7 @@ export default function ComparisonsAndStats({ runs }) {
           <span>Compare Systems</span>
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          MAS, ChatDev and a single agent on the same 20 tasks, with the same model and the same scoring code.
+          MAS, ChatDev, a single agent and our iCoder-style reimplementation on the same 20 tasks (official runs, all repeats), with the same model and the same scoring code.
         </p>
       </div>
 
@@ -122,10 +123,11 @@ export default function ComparisonsAndStats({ runs }) {
             </table>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               ['chatdev', 'MAS vs ChatDev'],
               ['single', 'MAS vs single agent'],
+              ['icoder', 'MAS vs iCoder-style (our reimpl.)'],
             ].map(([other, title]) => {
               const h = data.h2h[other];
               const total = h.win + h.loss + h.tie;
@@ -159,8 +161,9 @@ export default function ComparisonsAndStats({ runs }) {
       <div className="bg-cyan-950 border border-cyan-800 text-slate-300 p-3 rounded-lg text-xs flex gap-2">
         <Info className="w-4 h-4 text-cyan-500 flex-shrink-0 mt-0.5" />
         <span>
-          Confidence intervals and the significance tests (paired Wilcoxon test, effect sizes) for these runs are in{' '}
-          <code>eval/stats_report.md</code> and DECISIONS.md (DEC-049). A run that did not finish is scored 0, as in the report.
+          Significance tests (paired Wilcoxon, effect sizes, confidence intervals) are in the paper{' '}
+          (<code>paper/MAS_paper.pdf</code>) and DECISIONS.md (DEC-059). Against the iCoder-style baseline, the rules fixed in
+          advance give neither a win nor a proven tie: same quality, about half the tokens. A run that did not finish is scored 0.
         </span>
       </div>
     </div>

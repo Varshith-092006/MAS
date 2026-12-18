@@ -44,7 +44,8 @@ benchmark:
   # Benchmark series. Bump it whenever system code or prompts change during the benchmark, so
   # runs from different code versions are never mixed. Rows without a series are 'v1'
   # (the Phase 8 pilot run). Official rows, --resume and reports are all scoped to a series.
-  series: "v3"
+  # v4 (DEC-061): MAS gained the feature checklist and format repair; v3 results stay as they are.
+  series: "v4"
 
 database:
   url: "sqlite:///./mas.db"
@@ -77,6 +78,8 @@ quality_improvements:
   test_driven_repair: true
   prompt_hygiene: true
   call_budget_optimization: true
+  feature_checklist: true    # DEC-061: Manager lists features; the code is checked for them (no extra LLM call)
+  format_repair: true        # DEC-061: re-request an empty Developer answer once; save plain Python as main.py
   # Phase 8: Tester builds its report from real execution (smoke, --help, placeholder scan,
   # developer-written pytest) with zero LLM calls. false = legacy LLM-written TestReport.
   deterministic_tester: true

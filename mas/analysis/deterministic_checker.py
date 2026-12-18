@@ -13,10 +13,12 @@ class DeterministicRepairChecker:
     """Performs deterministic offline checks on workspace code."""
 
     @staticmethod
-    def run_checks(workspace_path: str, run_smoke: bool = True) -> List[str]:
+    def run_checks(workspace_path: str, run_smoke: bool = True, features: Optional[List[dict]] = None) -> List[str]:
         """Runs fast offline structural and execution checks on workspace.
 
-        Returns a list of human-readable defect descriptions, or [] if clean.
+        `features` is the Manager's feature checklist (DEC-061); features with no implemented
+        function or method are reported like any other defect. Returns a list of human-readable
+        defect descriptions, or [] if clean.
         """
         errors: List[str] = []
         if not workspace_path or not os.path.exists(workspace_path):
@@ -58,6 +60,11 @@ class DeterministicRepairChecker:
             errors.extend(f"Placeholder detected: {f}" for f in ph_findings)
         except Exception:
             pass
+
+        # Check 2b: feature checklist coverage (AST only, no LLM call)
+        if features and not any("SyntaxError" in e for e in errors):
+            from mas.analysis.feature_coverage import check_features
+            errors.extend(check_features(features, py_files)["findings"])
 
         # Check 3: Fast sandbox smoke run
         if run_smoke and has_main and not any("SyntaxError" in e for e in errors):

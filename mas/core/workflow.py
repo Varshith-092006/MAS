@@ -274,7 +274,8 @@ class MASWorkflow:
                 # Deterministic repair before extra LLM call (Change 3)
                 det_repair_cfg = cfg.get("quality_improvements", {}).get("deterministic_repair", True)
                 from mas.analysis.deterministic_checker import DeterministicRepairChecker
-                det_errors = DeterministicRepairChecker.run_checks(workspace_path)
+                plan_features = (state.get("artifacts", {}).get("TaskPlan") or {}).get("features") or []
+                det_errors = DeterministicRepairChecker.run_checks(workspace_path, features=plan_features)
                 if det_errors and det_repair_cfg:
                     event_logger.emit(
                         run_id=run_id,
@@ -283,7 +284,17 @@ class MASWorkflow:
                         summary=f"Found {len(det_errors)} deterministic defects; dispatching 1 targeted repair",
                     )
                     state = dev.targeted_repair(state, det_errors)
-                    det_errors = DeterministicRepairChecker.run_checks(workspace_path)
+                    det_errors = DeterministicRepairChecker.run_checks(workspace_path, features=plan_features)
+                if plan_features:
+                    from mas.analysis.feature_coverage import check_workspace
+                    cov = check_workspace(plan_features, workspace_path)
+                    state["feature_coverage"] = {k: cov[k] for k in ("total", "implemented", "coverage", "findings")}
+                    event_logger.emit(
+                        run_id=run_id,
+                        agent="ast",
+                        event="feature_coverage_checked",
+                        summary=f"Feature checklist: {cov['implemented']}/{cov['total']} implemented",
+                    )
 
                 # Deterministic AST structural analysis
                 ast_rep = self.ast_analyzer.analyze_workspace(workspace_path)

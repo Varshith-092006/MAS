@@ -1095,3 +1095,35 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
 - **Paper**:
   - `paper/build_paper.py` adds a data-driven sentence on the iCoder-style result to the abstract and the conclusion, plus a paragraph interpreting Table IV. The paragraph covers equal quality, the lower cost, and why equivalence is not shown.
   - It removed one wording claim that was not backed by data.
+
+## DEC-060 (2026-12-18) - The app shows the final official results
+
+- **Problem**: the app loaded only the latest 200 runs from `mas.db`, and its comparison pages had no iCoder-style system, so they showed about 40 runs per system instead of 60.
+- **Fix**:
+  - a new read-only endpoint `GET /benchmark/official` returns the official v3 rows from `eval/benchmark_manifest.json` (listed fields only);
+  - Compare Systems and Scores & Charts use these rows and include the iCoder-style column and its head-to-head;
+  - All Runs loads every page of runs (302) and can filter by iCoder-style;
+  - the frontend's API port can be set with `MAS_API_PORT` (default 8000), because Docker was using port 8000;
+  - `.claude/launch.json` has entries for port 8001.
+- **Check**: the app now shows the same numbers as the paper: quality 0.493 / 0.103 / 0.396 / 0.497 and 60 runs each. 2 tests added.
+
+## DEC-061 (2026-12-18) - Feature checklist and format repair; series v4
+
+- **Why**:
+  - In the final results, Completeness and Executability are about 1 for both MAS and the iCoder-style baseline, so Quality is almost exactly Consistency. That holds for 98% of executed MAS runs, and the whole quality gap is a requirement-coverage gap.
+  - The iCoder-style baseline turns the requirement into user stories first.
+  - The only MAS run that failed (`mas_srdd_educ_01_r3_attempt5`) got two empty Developer answers (0 output tokens) and one answer it could not read, so all three attempts were used up.
+- **Feature checklist** (`quality_improvements.feature_checklist`):
+  - The Manager lists 3-8 user-visible features, each with a snake_case `code_name`, inside its existing call (no extra LLM call). `TaskPlan.features` normalises them, removes duplicates and keeps at most 8.
+  - The Developer prompt lists them.
+  - `mas/analysis/feature_coverage.py` checks the code with the AST. A feature counts only when a function, method or class with that name exists *and* has a real body (not pass, ..., a docstring or NotImplementedError). Test files do not count.
+  - Missing or stub features become deterministic defects, handled by the existing single targeted repair, and the semantic review is not skipped. The result is stored in `state["feature_coverage"]`.
+  - With the switch off, the Manager prompt is exactly the v3 prompt (tested).
+  - **On Consistency (rule 3)**: the check never adds requirement text to comments or docstrings, and a matching name with a stub body fails. It rewards implemented features, not words. Function names chosen from the features may still affect the similarity score a little. That is why the effect must be measured on new, held-out tasks with rules fixed in advance, and reported as such.
+- **Format repair** (`quality_improvements.format_repair`):
+  - An empty Developer answer is a provider hiccup, so it is requested again once at once, instead of using up a validation retry.
+  - An answer that is plain Python without file markers or fences is saved as `main.py` without another call. This applies only when the answer parses and defines a function or class, and only in iteration 1 or when there is no code context.
+  - Only infrastructure-like failures are re-requested; no answer is re-requested for quality.
+- **Series**: `benchmark.series` is now `"v4"`, so new runs never mix with the frozen v3 results. The paper and the app read v3 explicitly. `scripts/run_december_experiments.py` refuses to start unless the series is v3, and `test_current_series_from_config` now expects v4 (a deliberate change).
+- **Tests**: `tests/test_dec061_feature_checklist.py` (17 offline tests).
+- **Not done**: no live run has used these changes. Measuring them needs the maintainer's go-ahead and new held-out tasks.

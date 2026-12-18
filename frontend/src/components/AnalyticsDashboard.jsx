@@ -5,6 +5,7 @@ const SYSTEMS = [
   { id: 'mas', name: 'MAS', bar: 'bg-cyan-600' },
   { id: 'chatdev', name: 'ChatDev', bar: 'bg-amber-500' },
   { id: 'single', name: 'Single agent', bar: 'bg-slate-500' },
+  { id: 'icoder', name: 'iCoder-style (our reimpl.)', bar: 'bg-violet-500' },
 ];
 
 // Timings of 0 mean "not recorded" (ChatDev runs store their time only in results.csv).
@@ -19,9 +20,10 @@ export default function AnalyticsDashboard({ runs, analyticsData }) {
   const stats = useMemo(() => {
     const out = {};
     for (const s of SYSTEMS) {
-      const rows = (runs || []).filter(
-        (r) => r.system === s.id && r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED' && (r.ablation || 'A0') === 'A0'
-      );
+      // Official benchmark rows (DEC-060); their time field is wall_clock_seconds.
+      const rows = (runs || [])
+        .filter((r) => r.system === s.id && r.quality != null && (r.ablation || 'A0') === 'A0')
+        .map((r) => ({ ...r, duration_seconds: r.duration_seconds ?? r.wall_clock_seconds }));
       out[s.id] = {
         n: rows.length,
         quality: avg(rows, 'quality'),
@@ -72,8 +74,8 @@ export default function AnalyticsDashboard({ runs, analyticsData }) {
       <div className="bg-cyan-950 border border-cyan-800 text-slate-300 p-3 rounded-lg text-xs flex gap-2">
         <Info className="w-4 h-4 text-cyan-500 flex-shrink-0 mt-0.5" />
         <span>
-          These are the official runs of the final 20-task benchmark (the same runs as <code>reports/benchmark_report.md</code>).
-          ChatDev run times were not stored in the database, so they show as "-"; the report has them.
+          These are the official runs of the final 20-task benchmark (the same runs as <code>results.csv</code> and the paper).
+          All repeats are included (mean per run), with the same model and scoring for every system; the iCoder-style system is our reimplementation from the iCoder paper.
         </span>
       </div>
 

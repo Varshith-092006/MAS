@@ -110,6 +110,12 @@ def main():
     ap.add_argument("--model", default=os.environ.get("BENCH_MODEL") or "gemini-3.5-flash-lite")
     ap.add_argument("--only", default="", help="Comma-separated step names to run (default: all)")
     args = ap.parse_args()
+    sys.path.insert(0, ROOT)
+    from eval.runner import current_series
+    if current_series() != SERIES:
+        # DEC-061: the December experiments are the finished v3 series; MAS code has changed since.
+        log(f"not started: config.yaml benchmark.series is {current_series()!r}, this driver is for {SERIES!r}.")
+        return
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     only = {s.strip() for s in args.only.split(",") if s.strip()}
     # The embedding model is cached locally; offline mode stops a stalled Hugging Face version

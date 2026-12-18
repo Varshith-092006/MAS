@@ -1,16 +1,16 @@
 run_id,task_id,system,provider,model,actual_model,repeat_no,ablation,series,official,retry_reason,quality,quality_per_1k_tokens,completeness,executability,consistency,consistency_method,shared_test,ruff,bandit,radon,tokens,cost,llm_calls,wall_clock_seconds,loc,pytest_pass_rate,coverage,status,failure_classification
 sim_mas_srdd_educ_01_r1,srdd_educ_01,mas,,fake,,1,A0,,false,SIMULATION_ONLY,0.0,0.0,1.0,1.0,0.0,,0.5,0,0,100.0,1626,0.0,,,,,,SIMULATION_ONLY,SUCCESS
 sim_cd_srdd_educ_01_r1,srdd_educ_01,chatdev,,fake,,1,A0,,false,SIMULATION_ONLY,0.4286,0.1429,1.0,1.0,0.4286,,0.5,0,0,100.0,3000,0.0,,,,,,SIMULATION_ONLY,SUCCESS
-mas_srdd_educ_01_r1,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,,true,,0.0,0.0,,,,,,,,,51682,0.0,,,,,,FAILED,QUALITY_FAILURE
-mas_srdd_educ_01_r1_attempt2,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,0.4286,0.0068,1.0,1.0,0.4286,,0.5,0,0,100.0,62871,0.0,,,,,,STOPPED_BUDGET_CEILING,QUALITY_FAILURE
+mas_srdd_educ_01_r1,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.4497,0.0417,1.0,1.0,0.4497,embedding,0.5,0.0,0.0,100.0,10785,0.0,5,85.86,639,,,COMPLETED,SUCCESS
+mas_srdd_educ_01_r1_attempt2,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,false,Subsequent attempt after official result,0.6544,0.0536,1.0,1.0,0.6544,embedding,0.5,0,0,100.0,12202,0.0,5,45.93,762,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,1,A0,,true,,0.0,0.0,,,,,,,,,5228,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r2,srdd_educ_01,mas,,cohere/north-mini-code:free,,2,A0,,true,,0.0,0.0,1.0,0.0,0.5714,,0.0,0,0,100.0,62178,0.0,,,,,,STOPPED_BUDGET_CEILING,QUALITY_FAILURE
 cd_srdd_educ_01_r2,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,2,A0,,true,,0.0,0.0,,,,,,0,0,,4290,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_test_pair_r1,srdd_test_01,mas,,cohere/north-mini-code:free,,1,A0,,true,,,,,,,,,,,,45000,0.0,,,,,,COMPLETED,SUCCESS
 cd_test_pair_r1,srdd_test_01,chatdev,,cohere/north-mini-code:free,,1,A0,,true,,0.0,0.0,,,,,,,,,4200,0.0,,,,,,FAILED,QUALITY_FAILURE
-mas_srdd_educ_01_r1_attempt3,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,0.0,0.0,1.0,0.0,0.2857,,0.0,0,0,100.0,58690,0.0,,,,,,STOPPED_BUDGET_CEILING,QUALITY_FAILURE
+mas_srdd_educ_01_r1_attempt3,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.493,0.0629,1.0,1.0,0.493,embedding,0.5,0,0,100.0,7836,0.0,3,29.82,504,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1_attempt2,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,,,,,,,,,,,4385,0.0,,,,,,FAILED,QUALITY_FAILURE
-mas_srdd_educ_01_r1_attempt4,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,LEGACY_EXPLORATORY_BASELINE,true,,0.7143,0.0125,1.0,1.0,0.7143,,1.0,0,0,100.0,57053,0.0,,,,,,COMPLETED,SUCCESS
+mas_srdd_educ_01_r1_attempt4,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5325,0.0457,1.0,1.0,0.5325,embedding,0.5,0.0,0.0,100.0,11648,0.0,3,40.38,933,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1_attempt3,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,,,,,,,,,,,3251,0.0,,,,,,FAILED,QUALITY_FAILURE
 sim_cd_srdd_educ_01_r1_attempt2,srdd_educ_01,chatdev,,fake,,1,A0,,false,SIMULATION_ONLY,,,,,,,,,,,3000,0.0,,,,,,SIMULATION_ONLY,SUCCESS
 cd_srdd_educ_01_r1_attempt4,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,,,,,,,,,,,42935,0.0,,,,,,FAILED,QUALITY_FAILURE
@@ -24,31 +24,14 @@ mas_srdd_educ_01_r2_attempt4,srdd_educ_01,mas,,cohere/north-mini-code:free,,2,A0
 mas_srdd_educ_01_r2_attempt5,srdd_educ_01,mas,,cohere/north-mini-code:free,,2,A0,,false,Subsequent attempt after official result,,,,,,,,,,,13456,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r2_attempt6,srdd_educ_01,mas,,cohere/north-mini-code:free,,2,A0,,false,Subsequent attempt after official result,,,,,,,,,,,22400,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r2_attempt7,srdd_educ_01,mas,,cohere/north-mini-code:free,,2,A0,PRIMARY_FROZEN_SERIES,true,,0.5714,0.0337,1.0,1.0,0.5714,,1.0,0,0,100.0,16959,0.0,,,,,,COMPLETED,SUCCESS
-mas_srdd_educ_01_r1_attempt8,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,,false,Subsequent attempt after official result,0.7143,0.012,1.0,1.0,0.7143,,0.5,0,0,100.0,59285,0.0,,,,,,STOPPED_BUDGET_CEILING,QUALITY_FAILURE
+mas_srdd_educ_01_r1_attempt8,srdd_educ_01,mas,,cohere/north-mini-code:free,,1,A0,,true,,0.0,0.0,1.0,1.0,0.7143,,0.5,0,0,100.0,59285,0.0,,,,,,STOPPED_BUDGET_CEILING,QUALITY_FAILURE
 mas_srdd_educ_01_r3,srdd_educ_01,mas,,cohere/north-mini-code:free,,3,A0,,true,,0.0,0.0,,,,,,,,,19510,0.0,,,,,,FAILED,QUALITY_FAILURE
 cd_srdd_educ_01_r3,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,3,A0,,true,,0.0,0.0,,,,,,,,,11191,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r3_attempt2,srdd_educ_01,mas,,cohere/north-mini-code:free,,3,A0,,false,Subsequent attempt after official result,,,,,,,,,,,9503,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r3_attempt3,srdd_educ_01,mas,,cohere/north-mini-code:free,,3,A0,,false,Subsequent attempt after official result,,,,,,,,,,,15785,0.0,,,,,,FAILED,QUALITY_FAILURE
 mas_srdd_educ_01_r3_attempt4,srdd_educ_01,mas,,cohere/north-mini-code:free,,3,A0,PRIMARY_FROZEN_SERIES,true,,0.4286,0.0176,1.0,1.0,0.4286,,1.0,0,0,100.0,24384,0.0,,,,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r3_attempt2,srdd_educ_01,chatdev,,cohere/north-mini-code:free,,3,A0,PRIMARY_FROZEN_SERIES,true,,0.7143,0.0125,1.0,1.0,0.7143,,0.5,0,0,100.0,57084,0.0,,,,,,COMPLETED,SUCCESS
-mas_srdd_educ_01_r1_attempt5,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,,false,"INFRA_ERROR: OPENROUTER_ERROR_400: OpenRouter Request Error (400) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 400,
-    ""message"": ""Invalid JSON payload received. Unknown name \""seed\"": Cannot find field."",
-    ""status"": ""INVALID_ARGUMENT"",
-    ""details"": [
-      {
-        ""@type"": ""type.googleapis.com/google.rpc.BadRequest"",
-        ""fieldViolations"": [
-          {
-            ""description"": ""Invalid JSON payload received. Unknown name \""seed\"": Cannot find field.""
-          }
-        ]
-      }
-    ]
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,0,0.0,0,1.08,0,,,FAILED,INFRA_ERROR
+mas_srdd_educ_01_r1_attempt5,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,false,Subsequent attempt after official result,0.5218,0.0263,1.0,1.0,0.5218,embedding,0.5,0,0,100.0,19865,0.0,4,38.43,1008,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1_attempt8,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,false,"INFRA_ERROR: ChatDev exited with code 1: Traceback (most recent call last):
   File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 473, in __call__
     result = fn(*args, **kwargs)
@@ -117,41 +100,34 @@ single_srdd_educ_01_r1,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,1,A0,,f
 mas_srdd_educ_01_r1_attempt6,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.5131,0.0145,1.0,1.0,0.5131,embedding,1.0,0,0,100.0,35294,0.0,9,51.99,1164,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1_attempt9,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.5165,embedding,0.0,0,0,100.0,52298,0.0,15,303.01,174,,,COMPLETED,SUCCESS
 single_srdd_educ_01_r1_attempt2,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.4689,0.076,1.0,1.0,0.4689,embedding,0.5,0,0,100.0,6172,0.0,1,12.19,457,,,COMPLETED,SUCCESS
-mas_srdd_educ_02_r1,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.6922,embedding,0.0,0,0,100.0,43596,0.0,10,53.04,1342,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r1,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.6187,0.0314,1.0,1.0,0.6187,embedding,1.0,0.0,0.0,100.0,19682,0.0,6,56.82,915,,,COMPLETED,SUCCESS
 cd_srdd_educ_02_r1,srdd_educ_02,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.6,embedding,0.0,0,0,100.0,42354,0.0,14,269.23,221,,,COMPLETED,SUCCESS
 single_srdd_educ_02_r1,srdd_educ_02,single,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.5075,embedding,0.0,0,0,100.0,4643,0.0,1,9.01,361,,,COMPLETED,SUCCESS
-mas_srdd_educ_03_r1,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.4131,0.0402,1.0,1.0,0.4131,embedding,1.0,0,0,100.0,10287,0.0,4,16.28,426,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r1,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.3414,0.0368,1.0,1.0,0.3414,embedding,1.0,0.0,0.0,100.0,9279,0.0,5,30.2,480,,,COMPLETED,SUCCESS
 cd_srdd_educ_03_r1,srdd_educ_03,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.4079,embedding,0.0,0,0,100.0,47906,0.0,15,281.58,151,,,COMPLETED,SUCCESS
 single_srdd_educ_03_r1,srdd_educ_03,single,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.5881,embedding,0.0,0,0,100.0,2561,0.0,1,5.8,187,,,COMPLETED,SUCCESS
 mas_srdd_educ_04_r1,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.4361,0.024,1.0,1.0,0.4361,embedding,1.0,0,0,100.0,18158,0.0,7,25.98,806,,,COMPLETED,SUCCESS
 cd_srdd_educ_04_r1,srdd_educ_04,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.567,embedding,0.0,0,0,100.0,50040,0.0,15,277.75,228,,,COMPLETED,SUCCESS
 single_srdd_educ_04_r1,srdd_educ_04,single,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.4856,embedding,0.0,0,0,100.0,5452,0.0,1,10.86,380,,,COMPLETED,SUCCESS
-mas_srdd_work_01_r1,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,,,,,,,,,16931,0.0,,,,,,FAILED,QUALITY_FAILURE
+mas_srdd_work_01_r1,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.3101,0.0114,1.0,1.0,0.3101,embedding,1.0,0,0,100.0,27145,0.0,7,70.47,1098,,,COMPLETED,SUCCESS
 cd_srdd_work_01_r1,srdd_work_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.5563,embedding,0.0,0,0,100.0,53693,0.0,15,294.89,195,,,COMPLETED,SUCCESS
 single_srdd_work_01_r1,srdd_work_01,single,gemini,gemini-3.5-flash-lite,,1,A0,,true,,0.0,0.0,1.0,0.0,0.4551,embedding,0.0,0,0,100.0,4279,0.0,1,8.08,313,,,COMPLETED,SUCCESS
 mas_srdd_educ_01_r1_attempt9,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.5772,0.055,1.0,1.0,0.5772,embedding,1.0,0,0,100.0,10489,0.0,4,27.16,520,,,COMPLETED,SUCCESS
 cd_srdd_educ_01_r1_attempt10,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.0,0.0,,,,embedding,,,,,71751,0.0,22,292.73,0,,,INCOMPLETE,QUALITY_FAILURE
 single_srdd_educ_01_r1_attempt3,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.0,0.0,1.0,0.0,0.4983,embedding,0.0,0,0,100.0,4334,0.0,1,9.52,324,,,COMPLETED,SUCCESS
-mas_srdd_educ_02_r1_attempt2,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 503,
-    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
-    ""status"": ""UNAVAILABLE""
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,0,0.0,0,1.43,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+mas_srdd_educ_02_r1_attempt2,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,false,Subsequent attempt after official result,0.6015,0.0404,1.0,1.0,0.6015,embedding,1.0,0,0,100.0,14875,0.0,5,55.0,1092,,,COMPLETED,SUCCESS
 cd_srdd_educ_02_r1_attempt2,srdd_educ_02,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.0,0.0,1.0,0.0,0.6064,embedding,0.0,0,0,100.0,42476,0.0,15,298.41,53,,,COMPLETED,SUCCESS
 single_srdd_educ_02_r1_attempt2,srdd_educ_02,single,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.4273,0.1169,1.0,1.0,0.4273,embedding,1.0,0,0,100.0,3654,0.0,1,7.74,294,,,COMPLETED,SUCCESS
-mas_srdd_educ_03_r1_attempt2,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.465,0.0186,1.0,1.0,0.465,embedding,1.0,0,0,100.0,24953,0.0,9,35.56,724,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r1_attempt2,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,false,Subsequent attempt after official result,0.2744,0.0259,1.0,1.0,0.2744,embedding,1.0,0,0,100.0,10587,0.0,5,51.11,678,,,COMPLETED,SUCCESS
 cd_srdd_educ_03_r1_attempt2,srdd_educ_03,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.7086,0.0149,1.0,1.0,0.7086,embedding,1.0,0,0,100.0,47499,0.0,14,258.08,192,,,COMPLETED,SUCCESS
 single_srdd_educ_03_r1_attempt2,srdd_educ_03,single,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.6006,0.1668,1.0,1.0,0.6006,embedding,1.0,0,0,100.0,3600,0.0,1,7.38,294,,,COMPLETED,SUCCESS
-mas_srdd_educ_04_r1_attempt2,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.3717,0.0148,1.0,1.0,0.3717,embedding,1.0,0,0,100.0,25089,0.0,8,32.3,782,,,COMPLETED,SUCCESS
+mas_srdd_educ_04_r1_attempt2,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.5513,0.0572,1.0,1.0,0.5513,embedding,1.0,0,0,100.0,9634,0.0,5,50.68,516,,,COMPLETED,SUCCESS
 cd_srdd_educ_04_r1_attempt2,srdd_educ_04,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.0,0.0,1.0,0.0,0.5242,embedding,0.0,0,0,100.0,48656,0.0,14,298.01,171,,,COMPLETED,SUCCESS
 single_srdd_educ_04_r1_attempt2,srdd_educ_04,single,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.4154,0.1319,1.0,1.0,0.4154,embedding,1.0,0,0,100.0,3149,0.0,1,6.78,239,,,COMPLETED,SUCCESS
-mas_srdd_work_01_r1_attempt2,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.5088,0.0132,1.0,1.0,0.5088,embedding,1.0,0,0,100.0,38414,0.0,11,50.47,1478,,,COMPLETED,SUCCESS
+mas_srdd_work_01_r1_attempt2,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.3247,0.0162,1.0,1.0,0.3247,embedding,1.0,0,0,100.0,20036,0.0,7,54.17,735,,,COMPLETED,SUCCESS
 cd_srdd_work_01_r1_attempt2,srdd_work_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.0,0.0,1.0,0.0,0.5885,embedding,0.0,0,0,100.0,47227,0.0,14,290.47,144,,,COMPLETED,SUCCESS
 single_srdd_work_01_r1_attempt2,srdd_work_01,single,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.5908,0.1381,1.0,1.0,0.5908,embedding,1.0,0,0,100.0,4277,0.0,1,8.66,323,,,COMPLETED,SUCCESS
-mas_srdd_educ_02_r1_attempt3,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A0,v2,true,,0.5858,0.039,1.0,1.0,0.5858,embedding,1.0,0,0,100.0,15017,0.0,4,22.92,758,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r1_attempt3,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.5797,0.0571,1.0,1.0,0.5797,embedding,1.0,0,0,100.0,10153,0.0,3,35.42,696,,,COMPLETED,SUCCESS
 mas_srdd_educ_01_r1_attempt10,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
   ""error"": {
     ""code"": 503,
@@ -162,44 +138,16 @@ mas_srdd_educ_01_r1_attempt10,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A
 ]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,989,0.0,1,9.79,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
 cd_srdd_educ_01_r1_attempt11,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0,0.0,1.0,0.0,0.5976,embedding,0.0,0,0,100.0,43173,0.0,15,338.46,137,,,COMPLETED,SUCCESS
 single_srdd_educ_01_r1_attempt4,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0,0.0,1.0,0.0,0.5502,embedding,0.0,0,0,100.0,4934,0.0,1,11.31,392,,,COMPLETED,SUCCESS
-mas_srdd_educ_02_r1_attempt4,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 503,
-    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
-    ""status"": ""UNAVAILABLE""
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,0,0.0,0,3.47,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+mas_srdd_educ_02_r1_attempt4,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5466,0.0367,1.0,1.0,0.5466,embedding,1.0,0.0,0.0,100.0,14879,0.0,4,33.83,756,,,COMPLETED,SUCCESS
 cd_srdd_educ_02_r1_attempt3,srdd_educ_02,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0,0.0,1.0,0.0,0.5725,embedding,0.0,0,0,100.0,50273,0.0,15,349.9,239,,,COMPLETED,SUCCESS
 single_srdd_educ_02_r1_attempt3,srdd_educ_02,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.6498,0.1644,1.0,1.0,0.6498,embedding,1.0,0,0,100.0,3952,0.0,1,10.7,324,,,COMPLETED,SUCCESS
-mas_srdd_educ_03_r1_attempt3,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 503,
-    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
-    ""status"": ""UNAVAILABLE""
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,990,0.0,1,11.31,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+mas_srdd_educ_03_r1_attempt3,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.5906,0.0873,1.0,1.0,0.5906,embedding,1.0,0,0,100.0,6769,0.0,3,21.66,366,,,COMPLETED,SUCCESS
 cd_srdd_educ_03_r1_attempt3,srdd_educ_03,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4617,0.0083,1.0,1.0,0.4617,embedding,1.0,0,0,100.0,55765,0.0,15,349.51,208,,,COMPLETED,SUCCESS
 single_srdd_educ_03_r1_attempt3,srdd_educ_03,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4634,0.1237,1.0,1.0,0.4634,embedding,1.0,0,0,100.0,3745,0.0,1,12.51,323,,,COMPLETED,SUCCESS
-mas_srdd_educ_04_r1_attempt3,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 503,
-    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
-    ""status"": ""UNAVAILABLE""
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,0,0.0,0,1.27,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+mas_srdd_educ_04_r1_attempt3,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.3753,0.0308,1.0,1.0,0.3753,embedding,1.0,0,0,100.0,12176,0.0,4,34.62,438,,,COMPLETED,SUCCESS
 cd_srdd_educ_04_r1_attempt3,srdd_educ_04,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0,0.0,1.0,0.0,0.4733,embedding,0.0,0,0,100.0,41587,0.0,15,329.53,111,,,COMPLETED,SUCCESS
 single_srdd_educ_04_r1_attempt3,srdd_educ_04,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.657,0.2746,1.0,1.0,0.657,embedding,1.0,0,0,100.0,2393,0.0,1,5.83,158,,,COMPLETED,SUCCESS
-mas_srdd_work_01_r1_attempt3,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_500: OpenRouter Request Error (500) on model 'gemini-3.5-flash-lite': message: '[{
-  ""error"": {
-    ""code"": 500,
-    ""message"": ""Internal error encountered."",
-    ""status"": ""INTERNAL""
-  }
-}
-]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,1021,0.0,1,11.9,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+mas_srdd_work_01_r1_attempt3,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.1874,0.0045,1.0,1.0,0.1874,embedding,1.0,0,0,100.0,42096,0.0,8,65.77,2892,,,COMPLETED,SUCCESS
 cd_srdd_work_01_r1_attempt3,srdd_work_01,chatdev,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.6294,0.0182,1.0,1.0,0.6294,embedding,1.0,0,0,100.0,34654,0.0,14,295.26,168,,,COMPLETED,SUCCESS
 single_srdd_work_01_r1_attempt3,srdd_work_01,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,false,"INFRA_ERROR: OpenRouterAPIError: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
   ""error"": {
@@ -272,3 +220,306 @@ mas_srdd_crea_03_r1_attempt2,srdd_crea_03,mas,gemini,gemini-3.5-flash-lite,,1,A0
 single_srdd_crea_03_r1_attempt2,srdd_crea_03,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0,0.0,1.0,0.0,0.6487,embedding,0.0,0,0,100.0,2696,0.0,1,6.48,185,,,COMPLETED,SUCCESS
 mas_srdd_crea_04_r1_attempt2,srdd_crea_04,mas,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4374,0.0488,1.0,1.0,0.4374,embedding,1.0,0,0,100.0,8958,0.0,3,14.54,693,,,COMPLETED,SUCCESS
 single_srdd_crea_04_r1_attempt2,srdd_crea_04,single,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.3714,0.1266,1.0,1.0,0.3714,embedding,1.0,0,0,100.0,2933,0.0,1,19.65,211,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r1_attempt2,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.4228,0.0344,1.0,1.0,0.4228,embedding,1.0,0,0,100.0,12278,0.0,5,39.22,798,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r1_attempt2,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.1388,0.01,0.9444,1.0,0.147,embedding,1.0,0,0,100.0,13910,0.0,5,40.42,810,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r1_attempt2,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.6088,0.0683,1.0,1.0,0.6088,embedding,1.0,0,0,100.0,8914,0.0,5,42.93,396,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r1_attempt2,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.4622,0.0321,1.0,1.0,0.4622,embedding,1.0,0,0,100.0,14388,0.0,6,44.31,570,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r1_attempt2,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,1,A1,v3,true,,0.5978,0.0253,1.0,1.0,0.5978,embedding,1.0,0,0,100.0,23614,0.0,6,40.96,1164,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r1_attempt3,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.6589,0.0534,1.0,1.0,0.6589,embedding,1.0,0,0,100.0,12339,0.0,4,81.09,483,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r1_attempt3,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.2535,0.0184,1.0,1.0,0.2535,embedding,1.0,0,0,100.0,13751,0.0,6,27.94,540,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r1_attempt3,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.4053,0.0277,1.0,1.0,0.4053,embedding,1.0,0,0,100.0,14642,0.0,4,29.54,609,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r1_attempt3,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.3069,0.0174,1.0,1.0,0.3069,embedding,1.0,0,0,100.0,17615,0.0,5,41.37,969,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r1_attempt3,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,1,A2,v3,true,,0.4862,0.0421,1.0,1.0,0.4862,embedding,1.0,0,0,100.0,11536,0.0,3,25.55,840,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r1_attempt6,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,false,Subsequent attempt after official result,0.541,0.035,1.0,1.0,0.541,embedding,1.0,0,0,100.0,15474,0.0,4,44.37,618,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r1_attempt6,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5247,0.0313,1.0,1.0,0.5247,embedding,1.0,0,0,100.0,16774,0.0,6,55.59,696,,,COMPLETED,SUCCESS
+mas_srdd_educ_04_r1_attempt5,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5053,0.0343,1.0,1.0,0.5053,embedding,1.0,0,0,100.0,14732,0.0,5,52.87,354,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r1_attempt4,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5026,0.0245,1.0,1.0,0.5026,embedding,1.0,0,0,100.0,20548,0.0,5,60.35,1572,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r1_attempt4,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.4259,0.0315,1.0,1.0,0.4259,embedding,1.0,0,0,100.0,13508,0.0,6,46.5,510,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r1_attempt4,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.4835,0.038,1.0,1.0,0.4835,embedding,1.0,0,0,100.0,12721,0.0,4,49.1,504,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r1_attempt4,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.293,0.0361,1.0,1.0,0.293,embedding,1.0,0,0,100.0,8106,0.0,3,25.5,510,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r1_attempt4,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,1,A3,v3,true,,0.5142,0.0285,1.0,1.0,0.5142,embedding,1.0,0,0,100.0,18070,0.0,4,35.14,975,,,COMPLETED,SUCCESS
+mas_srdd_educ_01_r1_attempt7,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.55,0.0575,1.0,1.0,0.55,embedding,0.5,0,0,100.0,9560,0.0,3,49.74,789,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r1_attempt7,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.5541,0.0659,1.0,1.0,0.5541,embedding,1.0,0,0,100.0,8404,0.0,3,35.6,549,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r1_attempt7,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.5999,0.0912,1.0,1.0,0.5999,embedding,1.0,0,0,100.0,6578,0.0,3,30.6,372,,,COMPLETED,SUCCESS
+mas_srdd_educ_04_r1_attempt6,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.5166,0.0652,1.0,1.0,0.5166,embedding,1.0,0,0,100.0,7923,0.0,3,36.64,585,,,COMPLETED,SUCCESS
+mas_srdd_work_01_r1_attempt5,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.555,0.0296,1.0,1.0,0.555,embedding,1.0,0,0,100.0,18733,0.0,6,40.41,879,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r1_attempt5,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.6076,0.054,1.0,1.0,0.6076,embedding,1.0,0,0,100.0,11250,0.0,4,38.97,414,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r1_attempt5,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.3878,0.029,1.0,1.0,0.3878,embedding,1.0,0,0,100.0,13368,0.0,5,49.69,747,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r1_attempt5,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.6468,0.0522,1.0,1.0,0.6468,embedding,1.0,0,0,100.0,12387,0.0,4,29.85,462,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r1_attempt5,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.4033,0.0376,1.0,1.0,0.4033,embedding,1.0,0,0,100.0,10712,0.0,4,32.82,390,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r1_attempt5,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,1,A4,v3,true,,0.0,0.0,1.0,0.0,0.5724,embedding,0.0,0,0,100.0,22326,0.0,4,36.36,1068,,,COMPLETED,SUCCESS
+mas_srdd_educ_01_r2_attempt8,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4683,0.0182,1.0,1.0,0.4683,embedding,0.5,0,0,100.0,25671,0.0,8,127.41,960,,,COMPLETED,SUCCESS
+cd_srdd_educ_01_r2_attempt3,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,,,,embedding,,,,,46789,0.0,14,78.05,0,,,INCOMPLETE,QUALITY_FAILURE
+single_srdd_educ_01_r2,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5516,0.1269,1.0,1.0,0.5516,embedding,0.5,0,0,100.0,4348,0.0,1,10.22,327,,,COMPLETED,SUCCESS
+mas_srdd_educ_01_r3_attempt5,srdd_educ_01,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,,0.0,,,,,,,8953,0.0,4,,,,,FAILED,QUALITY_FAILURE
+cd_srdd_educ_01_r3_attempt3,srdd_educ_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5233,embedding,0.0,0,0,100.0,46238,0.0,14,96.7,118,,,COMPLETED,SUCCESS
+single_srdd_educ_01_r3,srdd_educ_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5803,0.1092,1.0,1.0,0.5803,embedding,0.5,0,0,100.0,5312,0.0,1,13.65,387,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r2,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.515,0.0455,1.0,1.0,0.515,embedding,1.0,0,0,100.0,11316,0.0,3,22.88,816,,,COMPLETED,SUCCESS
+cd_srdd_educ_02_r2,srdd_educ_02,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5655,embedding,0.0,0,0,100.0,43807,0.0,15,78.75,91,,,COMPLETED,SUCCESS
+single_srdd_educ_02_r2,srdd_educ_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5933,0.1475,1.0,1.0,0.5933,embedding,1.0,0,0,100.0,4022,0.0,1,8.46,335,,,COMPLETED,SUCCESS
+mas_srdd_educ_02_r3,srdd_educ_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5299,0.0516,1.0,1.0,0.5299,embedding,1.0,0,0,100.0,10273,0.0,3,29.0,768,,,COMPLETED,SUCCESS
+cd_srdd_educ_02_r3,srdd_educ_02,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5643,embedding,0.0,0,0,100.0,44149,0.0,15,79.91,91,,,COMPLETED,SUCCESS
+single_srdd_educ_02_r3,srdd_educ_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5941,0.1438,1.0,1.0,0.5941,embedding,1.0,0,0,100.0,4130,0.0,1,10.47,352,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r2,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5393,0.0435,1.0,1.0,0.5393,embedding,1.0,0,0,100.0,12411,0.0,5,42.1,708,,,COMPLETED,SUCCESS
+cd_srdd_educ_03_r2,srdd_educ_03,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.463,embedding,0.0,0,0,100.0,53034,0.0,15,85.09,222,,,COMPLETED,SUCCESS
+single_srdd_educ_03_r2,srdd_educ_03,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.3097,0.1007,1.0,1.0,0.3097,embedding,1.0,0,0,100.0,3075,0.0,1,7.59,238,,,COMPLETED,SUCCESS
+mas_srdd_educ_03_r3,srdd_educ_03,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.596,0.0846,1.0,1.0,0.596,embedding,1.0,0,0,100.0,7041,0.0,3,20.36,453,,,COMPLETED,SUCCESS
+cd_srdd_educ_03_r3,srdd_educ_03,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5609,embedding,0.0,0,0,100.0,43662,0.0,15,92.19,156,,,COMPLETED,SUCCESS
+single_srdd_educ_03_r3,srdd_educ_03,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6376,0.1742,1.0,1.0,0.6376,embedding,1.0,0,0,100.0,3660,0.0,1,8.68,296,,,COMPLETED,SUCCESS
+mas_srdd_educ_04_r2,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5737,0.0406,1.0,1.0,0.5737,embedding,1.0,0,0,100.0,14135,0.0,6,44.75,279,,,COMPLETED,SUCCESS
+cd_srdd_educ_04_r2,srdd_educ_04,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6105,0.0177,1.0,1.0,0.6105,embedding,1.0,0,0,100.0,34517,0.0,15,77.68,139,,,COMPLETED,SUCCESS
+single_srdd_educ_04_r2,srdd_educ_04,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4408,0.1219,1.0,1.0,0.4408,embedding,1.0,0,0,100.0,3616,0.0,1,8.72,312,,,COMPLETED,SUCCESS
+mas_srdd_educ_04_r3,srdd_educ_04,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6427,0.0461,1.0,1.0,0.6427,embedding,1.0,0,0,100.0,13939,0.0,5,45.41,366,,,COMPLETED,SUCCESS
+cd_srdd_educ_04_r3,srdd_educ_04,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6839,embedding,0.0,0,0,100.0,37927,0.0,15,86.63,118,,,COMPLETED,SUCCESS
+single_srdd_educ_04_r3,srdd_educ_04,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5154,0.1711,1.0,1.0,0.5154,embedding,1.0,0,0,100.0,3013,0.0,1,8.68,215,,,COMPLETED,SUCCESS
+mas_srdd_work_01_r2,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4729,0.034,1.0,1.0,0.4729,embedding,1.0,0.0,0.0,100.0,13920,0.0,5,33.45,1221,,,COMPLETED,SUCCESS
+cd_srdd_work_01_r2,srdd_work_01,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5448,embedding,0.0,0.0,0.0,100.0,48624,0.0,15,,137,,,COMPLETED,SUCCESS
+single_srdd_work_01_r2_attempt2,srdd_work_01,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.608,embedding,0.0,0,0,100.0,4491,0.0,1,12.38,384,,,COMPLETED,SUCCESS
+mas_srdd_work_01_r3,srdd_work_01,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4781,0.0526,1.0,1.0,0.4781,embedding,1.0,0,0,100.0,9095,0.0,5,49.14,435,,,COMPLETED,SUCCESS
+cd_srdd_work_01_r3,srdd_work_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,,,,embedding,,,,,48301,0.0,15,84.0,0,,,INCOMPLETE,QUALITY_FAILURE
+single_srdd_work_01_r3,srdd_work_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5419,0.1064,1.0,1.0,0.5419,embedding,1.0,0,0,100.0,5092,0.0,1,11.33,447,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r2,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6872,0.0326,1.0,1.0,0.6872,embedding,1.0,0,0,100.0,21065,0.0,6,65.36,963,,,COMPLETED,SUCCESS
+cd_srdd_work_02_r2,srdd_work_02,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.6064,embedding,0.0,0,0,100.0,51862,0.0,15,82.68,172,,,COMPLETED,SUCCESS
+single_srdd_work_02_r2,srdd_work_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5808,0.2018,1.0,1.0,0.5808,embedding,1.0,0,0,100.0,2878,0.0,1,6.75,230,,,COMPLETED,SUCCESS
+mas_srdd_work_02_r3,srdd_work_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5096,0.0268,1.0,1.0,0.5096,embedding,1.0,0,0,100.0,19031,0.0,6,65.45,1035,,,COMPLETED,SUCCESS
+cd_srdd_work_02_r3,srdd_work_02,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.732,0.0195,1.0,1.0,0.732,embedding,1.0,0,0,100.0,37528,0.0,15,81.69,101,,,COMPLETED,SUCCESS
+single_srdd_work_02_r3,srdd_work_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6522,embedding,0.0,0,0,100.0,2551,0.0,1,6.75,206,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r2,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4612,0.0285,1.0,1.0,0.4612,embedding,1.0,0,0,100.0,16165,0.0,5,40.49,897,,,COMPLETED,SUCCESS
+cd_srdd_work_03_r2,srdd_work_03,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.7643,embedding,0.0,0,0,100.0,43160,0.0,15,86.52,75,,,COMPLETED,SUCCESS
+single_srdd_work_03_r2,srdd_work_03,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.3304,0.0932,1.0,1.0,0.3304,embedding,1.0,0,0,100.0,3546,0.0,1,7.68,273,,,COMPLETED,SUCCESS
+mas_srdd_work_03_r3,srdd_work_03,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.1901,0.0181,1.0,1.0,0.1901,embedding,1.0,0,0,100.0,10504,0.0,5,49.55,543,,,COMPLETED,SUCCESS
+cd_srdd_work_03_r3,srdd_work_03,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5518,embedding,0.0,0,0,100.0,44049,0.0,15,82.89,90,,,COMPLETED,SUCCESS
+single_srdd_work_03_r3,srdd_work_03,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5144,0.0884,1.0,1.0,0.5144,embedding,1.0,0,0,100.0,5819,0.0,1,13.76,410,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r2,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5251,0.0379,1.0,1.0,0.5251,embedding,1.0,0,0,100.0,13842,0.0,5,72.39,900,,,COMPLETED,SUCCESS
+cd_srdd_work_04_r2,srdd_work_04,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5312,embedding,0.0,0,0,100.0,45394,0.0,14,112.49,141,,,COMPLETED,SUCCESS
+single_srdd_work_04_r2,srdd_work_04,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6447,0.2039,1.0,1.0,0.6447,embedding,1.0,0,0,100.0,3162,0.0,1,7.4,192,,,COMPLETED,SUCCESS
+mas_srdd_work_04_r3,srdd_work_04,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.52,0.0491,1.0,1.0,0.52,embedding,1.0,0,0,100.0,10587,0.0,4,78.8,384,,,COMPLETED,SUCCESS
+cd_srdd_work_04_r3,srdd_work_04,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5558,embedding,0.0,0,0,100.0,60931,0.0,15,106.56,246,,,COMPLETED,SUCCESS
+single_srdd_work_04_r3,srdd_work_04,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6421,0.1426,1.0,1.0,0.6421,embedding,1.0,0,0,100.0,4502,0.0,1,10.37,366,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r2,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,0,0.0,0,45.23,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+cd_srdd_life_01_r2,srdd_life_01,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4144,0.0107,1.0,1.0,0.4144,embedding,1.0,0,0,100.0,38678,0.0,15,162.58,131,,,COMPLETED,SUCCESS
+single_srdd_life_01_r2,srdd_life_01,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4085,0.1059,1.0,1.0,0.4085,embedding,1.0,0,0,100.0,3857,0.0,1,25.45,287,,,COMPLETED,SUCCESS
+mas_srdd_life_01_r3,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.3685,0.0503,1.0,1.0,0.3685,embedding,1.0,0,0,100.0,7329,0.0,3,51.96,387,,,COMPLETED,SUCCESS
+cd_srdd_life_01_r3,srdd_life_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,false,"INFRA_ERROR: ChatDev exited with code 1: Traceback (most recent call last):
+  File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\camel\utils.py"", line 148, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\camel\agents\chat_agent.py"", line 191, in step
+    response = self.model_backend.run(messages=openai_messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\camel\model_backend.py"", line 108, in run
+    raise RuntimeError(f""OpenAI / Proxy error {resp.status_code}: {resp.text}"")
+RuntimeError: OpenAI / Proxy error 503: [{""error"":{""code"":503,""message"":""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",""status"":""UNAVAILABLE""}}]
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\run.py"", line 125, in <module>
+    chat_chain.execute_chain()
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\chatdev\chat_chain.py"", line 164, in execute_chain
+    self.execute_step(phase_item)
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\chatdev\chat_chain.py"", line 134, in execute_step
+    self.chat_env = self.phases[phase].execute(self.chat_env,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\chatdev\phase.py"", line 302, in execute
+    self.chatting(chat_env=chat_env,
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\chatdev\utils.py"", line 77, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\chatdev\phase.py"", line 133, in chatting
+    assistant_response, user_response = role_play_session.step(input_user_msg, chat_turn_limit == 1)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\Desktop\Final Year Project\external\ChatDev\camel\agents\role_playing.py"", line 242, in step
+    assistant_response = self.assistant_agent.step(user_msg_rst)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 331, in wrapped_f
+    return copy(f, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File ""C:\Users\The Mighty King\AppData\Roaming\Python\Python311\site-packages\tenacity\__init__.py"", line 414, in exc_check
+    raise retry_exc from fut.exception()
+tenacity.RetryError: RetryError[<Future at 0x273f232c650 state=finished raised RuntimeError>]",,,,,,embedding,,,,,54442,0.0,14,251.56,0,,,FAILED,INFRA_ERROR
+single_srdd_life_01_r3,srdd_life_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,false,"INFRA_ERROR: OpenRouterAPIError: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,,,,unavailable,,,,,0,0.0,0,57.16,0,,,FAILED,INFRA_ERROR
+mas_srdd_life_02_r2,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,1104,0.0,1,61.6,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+cd_srdd_life_02_r2,srdd_life_02,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.6055,embedding,0.0,0,0,100.0,40625,0.0,15,266.63,70,,,COMPLETED,SUCCESS
+single_srdd_life_02_r2,srdd_life_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,false,"INFRA_ERROR: OpenRouterAPIError: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,,,,unavailable,,,,,0,0.0,0,78.08,0,,,FAILED,INFRA_ERROR
+mas_srdd_life_02_r3,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,false,"INFRA_ERROR: OPENROUTER_SERVER_ERROR_503: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,0.0,0.0,,unavailable,0.0,0,0,100.0,1096,0.0,1,57.37,0,,,FAILED_INFRASTRUCTURE,INFRA_ERROR
+cd_srdd_life_02_r3,srdd_life_02,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5545,embedding,0.0,0,0,100.0,60217,0.0,15,203.24,231,,,COMPLETED,SUCCESS
+single_srdd_life_02_r3,srdd_life_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,false,"INFRA_ERROR: OpenRouterAPIError: OpenRouter Request Error (503) on model 'gemini-3.5-flash-lite': message: '[{
+  ""error"": {
+    ""code"": 503,
+    ""message"": ""This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."",
+    ""status"": ""UNAVAILABLE""
+  }
+}
+]'",,,,,,unavailable,,,,,0,0.0,0,49.42,0,,,FAILED,INFRA_ERROR
+mas_srdd_life_01_r2_attempt2,srdd_life_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.3677,0.0328,1.0,1.0,0.3677,embedding,1.0,0,0,100.0,11203,0.0,4,48.23,429,,,COMPLETED,SUCCESS
+cd_srdd_life_01_r3_attempt2,srdd_life_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.4167,embedding,0.0,0,0,100.0,44343,0.0,15,326.34,122,,,COMPLETED,SUCCESS
+single_srdd_life_01_r3_attempt2,srdd_life_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.297,0.0951,1.0,1.0,0.297,embedding,1.0,0,0,100.0,3124,0.0,1,6.43,243,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r2_attempt2,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5767,0.0289,1.0,1.0,0.5767,embedding,1.0,0,0,100.0,19966,0.0,5,48.32,1320,,,COMPLETED,SUCCESS
+single_srdd_life_02_r2_attempt2,srdd_life_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5738,embedding,0.0,0,0,100.0,5968,0.0,1,13.24,501,,,COMPLETED,SUCCESS
+mas_srdd_life_02_r3_attempt2,srdd_life_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5154,0.0471,1.0,1.0,0.5154,embedding,1.0,0,0,100.0,10945,0.0,3,20.13,915,,,COMPLETED,SUCCESS
+single_srdd_life_02_r3_attempt2,srdd_life_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6454,0.1203,1.0,1.0,0.6454,embedding,1.0,0,0,100.0,5366,0.0,1,14.59,443,,,COMPLETED,SUCCESS
+mas_srdd_life_03_r2,srdd_life_03,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6014,0.0939,1.0,1.0,0.6014,embedding,1.0,0,0,100.0,6405,0.0,3,14.09,324,,,COMPLETED,SUCCESS
+cd_srdd_life_03_r2,srdd_life_03,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5955,0.015,1.0,1.0,0.5955,embedding,1.0,0,0,100.0,39667,0.0,15,308.07,197,,,COMPLETED,SUCCESS
+single_srdd_life_03_r2,srdd_life_03,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.4053,embedding,0.0,0,0,100.0,3445,0.0,1,8.76,242,,,COMPLETED,SUCCESS
+mas_srdd_life_03_r3,srdd_life_03,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5702,0.0868,1.0,1.0,0.5702,embedding,1.0,0,0,100.0,6568,0.0,3,10.63,342,,,COMPLETED,SUCCESS
+cd_srdd_life_03_r3,srdd_life_03,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6044,embedding,0.0,0,0,100.0,52324,0.0,15,300.96,160,,,COMPLETED,SUCCESS
+single_srdd_life_03_r3,srdd_life_03,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.5096,embedding,0.0,0,0,100.0,3674,0.0,1,8.25,264,,,COMPLETED,SUCCESS
+mas_srdd_life_04_r2,srdd_life_04,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5414,0.0715,1.0,1.0,0.5414,embedding,1.0,0,0,100.0,7569,0.0,3,12.64,534,,,COMPLETED,SUCCESS
+cd_srdd_life_04_r2,srdd_life_04,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.4647,embedding,0.0,0,0,100.0,55232,0.0,15,293.42,224,,,COMPLETED,SUCCESS
+single_srdd_life_04_r2,srdd_life_04,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5722,0.1685,1.0,1.0,0.5722,embedding,1.0,0,0,100.0,3396,0.0,1,8.15,278,,,COMPLETED,SUCCESS
+mas_srdd_life_04_r3,srdd_life_04,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5335,0.0749,1.0,1.0,0.5335,embedding,1.0,0,0,100.0,7126,0.0,3,10.4,444,,,COMPLETED,SUCCESS
+cd_srdd_life_04_r3,srdd_life_04,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.458,0.0095,1.0,1.0,0.458,embedding,1.0,0,0,100.0,48086,0.0,15,281.28,202,,,COMPLETED,SUCCESS
+single_srdd_life_04_r3,srdd_life_04,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6104,0.1395,1.0,1.0,0.6104,embedding,1.0,0,0,100.0,4376,0.0,1,9.31,381,,,COMPLETED,SUCCESS
+mas_srdd_game_01_r2,srdd_game_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.1947,0.0241,1.0,1.0,0.1947,embedding,1.0,0,0,100.0,8067,0.0,3,21.86,537,,,COMPLETED,SUCCESS
+cd_srdd_game_01_r2,srdd_game_01,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.3535,embedding,0.0,0,0,100.0,49830,0.0,15,307.66,147,,,COMPLETED,SUCCESS
+single_srdd_game_01_r2,srdd_game_01,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4801,0.1074,1.0,1.0,0.4801,embedding,1.0,0,0,100.0,4472,0.0,1,9.39,321,,,COMPLETED,SUCCESS
+mas_srdd_game_01_r3,srdd_game_01,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5357,0.0566,1.0,1.0,0.5357,embedding,1.0,0,0,100.0,9469,0.0,5,27.02,210,,,COMPLETED,SUCCESS
+cd_srdd_game_01_r3,srdd_game_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.4312,embedding,0.0,0,0,100.0,66332,0.0,20,292.65,188,,,COMPLETED,SUCCESS
+single_srdd_game_01_r3,srdd_game_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,0.9444,0.0,0.4294,embedding,0.0,0,0,100.0,5191,0.0,1,17.63,427,,,COMPLETED,SUCCESS
+mas_srdd_game_02_r2,srdd_game_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.572,0.0405,1.0,1.0,0.572,embedding,1.0,0,0,100.0,14123,0.0,4,47.11,808,,,COMPLETED,SUCCESS
+cd_srdd_game_02_r2,srdd_game_02,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.416,embedding,0.0,0,0,100.0,40501,0.0,15,300.28,54,,,COMPLETED,SUCCESS
+single_srdd_game_02_r2,srdd_game_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5074,embedding,0.0,0,0,100.0,4577,0.0,1,20.87,322,,,COMPLETED,SUCCESS
+mas_srdd_game_02_r3,srdd_game_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5678,0.0315,1.0,1.0,0.5678,embedding,1.0,0,0,100.0,18038,0.0,4,22.72,1280,,,COMPLETED,SUCCESS
+cd_srdd_game_02_r3,srdd_game_02,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5863,0.0124,0.875,1.0,0.6701,embedding,1.0,0,0,100.0,47139,0.0,14,299.28,198,,,COMPLETED,SUCCESS
+single_srdd_game_02_r3,srdd_game_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.4815,embedding,0.0,0,0,100.0,2007,0.0,1,4.85,140,,,COMPLETED,SUCCESS
+mas_srdd_game_03_r2,srdd_game_03,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4469,0.0375,1.0,1.0,0.4469,embedding,1.0,0,0,100.0,11928,0.0,5,29.68,756,,,COMPLETED,SUCCESS
+cd_srdd_game_03_r2,srdd_game_03,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5525,0.0117,1.0,1.0,0.5525,embedding,1.0,0,0,100.0,47257,0.0,15,327.22,197,,,COMPLETED,SUCCESS
+single_srdd_game_03_r2,srdd_game_03,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5956,0.2816,1.0,1.0,0.5956,embedding,1.0,0,0,100.0,2115,0.0,1,14.4,140,,,COMPLETED,SUCCESS
+mas_srdd_game_03_r3,srdd_game_03,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5789,0.0373,1.0,1.0,0.5789,embedding,1.0,0,0,100.0,15514,0.0,7,25.92,852,,,COMPLETED,SUCCESS
+cd_srdd_game_03_r3,srdd_game_03,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6228,embedding,0.0,0,0,100.0,49044,0.0,15,332.1,154,,,COMPLETED,SUCCESS
+single_srdd_game_03_r3,srdd_game_03,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6126,0.2592,1.0,1.0,0.6126,embedding,1.0,0,0,100.0,2363,0.0,1,13.29,155,,,COMPLETED,SUCCESS
+mas_srdd_game_04_r2,srdd_game_04,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6113,0.057,1.0,1.0,0.6113,embedding,1.0,0,0,100.0,10720,0.0,3,56.16,777,,,COMPLETED,SUCCESS
+cd_srdd_game_04_r2,srdd_game_04,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.6967,embedding,0.0,0,0,100.0,53318,0.0,15,339.52,195,,,COMPLETED,SUCCESS
+single_srdd_game_04_r2,srdd_game_04,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5441,0.1624,1.0,1.0,0.5441,embedding,1.0,0,0,100.0,3351,0.0,1,12.08,275,,,COMPLETED,SUCCESS
+mas_srdd_game_04_r3,srdd_game_04,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5961,0.0202,1.0,1.0,0.5961,embedding,1.0,0,0,100.0,29568,0.0,7,56.35,1624,,,COMPLETED,SUCCESS
+cd_srdd_game_04_r3,srdd_game_04,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.7526,embedding,0.0,0,0,100.0,40039,0.0,15,322.64,31,,,COMPLETED,SUCCESS
+single_srdd_game_04_r3,srdd_game_04,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6445,0.1761,1.0,1.0,0.6445,embedding,1.0,0,0,100.0,3660,0.0,1,10.2,274,,,COMPLETED,SUCCESS
+mas_srdd_crea_01_r2,srdd_crea_01,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5522,0.0741,1.0,1.0,0.5522,embedding,1.0,0,0,100.0,7456,0.0,3,31.03,390,,,COMPLETED,SUCCESS
+cd_srdd_crea_01_r2,srdd_crea_01,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.5438,embedding,0.0,0,0,100.0,37018,0.0,14,277.19,129,,,COMPLETED,SUCCESS
+single_srdd_crea_01_r2,srdd_crea_01,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6263,0.1391,1.0,1.0,0.6263,embedding,1.0,0,0,100.0,4501,0.0,1,10.52,344,,,COMPLETED,SUCCESS
+mas_srdd_crea_01_r3,srdd_crea_01,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5953,0.059,1.0,1.0,0.5953,embedding,1.0,0,0,100.0,10097,0.0,3,18.89,666,,,COMPLETED,SUCCESS
+cd_srdd_crea_01_r3,srdd_crea_01,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6248,embedding,0.0,0,0,100.0,43325,0.0,14,299.26,175,,,COMPLETED,SUCCESS
+single_srdd_crea_01_r3,srdd_crea_01,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.3231,0.0947,1.0,1.0,0.3231,embedding,1.0,0,0,100.0,3411,0.0,1,9.93,235,,,COMPLETED,SUCCESS
+mas_srdd_crea_02_r2,srdd_crea_02,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.253,0.0092,1.0,1.0,0.253,embedding,1.0,0,0,100.0,27540,0.0,5,59.65,1355,,,COMPLETED,SUCCESS
+cd_srdd_crea_02_r2,srdd_crea_02,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6392,0.0218,1.0,1.0,0.6392,embedding,1.0,0,0,100.0,29288,0.0,14,318.67,52,,,COMPLETED,SUCCESS
+single_srdd_crea_02_r2,srdd_crea_02,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.2054,0.0506,1.0,1.0,0.2054,embedding,1.0,0,0,100.0,4061,0.0,1,12.09,325,,,COMPLETED,SUCCESS
+mas_srdd_crea_02_r3,srdd_crea_02,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.2501,0.0085,0.9375,1.0,0.2668,embedding,1.0,0,0,100.0,29521,0.0,7,52.33,1841,,,COMPLETED,SUCCESS
+cd_srdd_crea_02_r3,srdd_crea_02,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.4022,embedding,0.0,0,0,100.0,45215,0.0,15,361.73,89,,,COMPLETED,SUCCESS
+single_srdd_crea_02_r3,srdd_crea_02,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.2029,0.0404,1.0,1.0,0.2029,embedding,1.0,0,0,100.0,5028,0.0,1,17.22,401,,,COMPLETED,SUCCESS
+mas_srdd_crea_03_r2,srdd_crea_03,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.578,0.0833,1.0,1.0,0.578,embedding,1.0,0,0,100.0,6941,0.0,3,23.08,339,,,COMPLETED,SUCCESS
+cd_srdd_crea_03_r2,srdd_crea_03,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.6631,embedding,0.0,0,0,100.0,41544,0.0,15,332.26,128,,,COMPLETED,SUCCESS
+single_srdd_crea_03_r2,srdd_crea_03,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.7098,0.2053,1.0,1.0,0.7098,embedding,1.0,0,0,100.0,3458,0.0,1,12.83,170,,,COMPLETED,SUCCESS
+mas_srdd_crea_03_r3,srdd_crea_03,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5878,0.086,1.0,1.0,0.5878,embedding,1.0,0,0,100.0,6836,0.0,3,27.18,333,,,COMPLETED,SUCCESS
+cd_srdd_crea_03_r3,srdd_crea_03,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6796,embedding,0.0,0,0,100.0,46067,0.0,14,313.94,137,,,COMPLETED,SUCCESS
+single_srdd_crea_03_r3,srdd_crea_03,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.0,0.0,1.0,0.0,0.6808,embedding,0.0,0,0,100.0,2093,0.0,1,6.92,160,,,COMPLETED,SUCCESS
+mas_srdd_crea_04_r2,srdd_crea_04,mas,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4856,0.0403,1.0,1.0,0.4856,embedding,1.0,0,0,100.0,12045,0.0,4,24.76,564,,,COMPLETED,SUCCESS
+cd_srdd_crea_04_r2,srdd_crea_04,chatdev,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.0,0.0,1.0,0.0,0.6,embedding,0.0,0,0,100.0,44314,0.0,14,282.35,235,,,COMPLETED,SUCCESS
+single_srdd_crea_04_r2,srdd_crea_04,single,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5755,0.2222,1.0,1.0,0.5755,embedding,1.0,0,0,100.0,2590,0.0,1,6.71,215,,,COMPLETED,SUCCESS
+mas_srdd_crea_04_r3,srdd_crea_04,mas,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5219,0.017,1.0,1.0,0.5219,embedding,1.0,0,0,100.0,30665,0.0,8,58.7,1393,,,COMPLETED,SUCCESS
+cd_srdd_crea_04_r3,srdd_crea_04,chatdev,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5116,0.0177,1.0,1.0,0.5116,embedding,1.0,0,0,100.0,28920,0.0,15,292.09,81,,,COMPLETED,SUCCESS
+single_srdd_crea_04_r3,srdd_crea_04,single,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5738,0.1482,1.0,1.0,0.5738,embedding,1.0,0,0,100.0,3873,0.0,1,8.86,308,,,COMPLETED,SUCCESS
+icoder_srdd_educ_01_r1,srdd_educ_01,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5736,0.0226,1.0,1.0,0.5736,embedding,0.5,0,0,100.0,25378,0.0,10,28.95,247,,,COMPLETED,SUCCESS
+icoder_srdd_educ_01_r2,srdd_educ_01,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5452,0.0202,1.0,1.0,0.5452,embedding,1.0,0,0,100.0,26971,0.0,10,61.34,284,,,COMPLETED,SUCCESS
+icoder_srdd_educ_01_r3,srdd_educ_01,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5179,0.0185,1.0,1.0,0.5179,embedding,1.0,0,0,100.0,27921,0.0,10,53.05,292,,,COMPLETED,SUCCESS
+icoder_srdd_educ_02_r1,srdd_educ_02,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4928,0.0124,1.0,1.0,0.4928,embedding,1.0,0,0,100.0,39886,0.0,10,60.8,493,,,COMPLETED,SUCCESS
+icoder_srdd_educ_02_r2,srdd_educ_02,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4795,0.0174,1.0,1.0,0.4795,embedding,1.0,0,0,100.0,27585,0.0,10,49.52,297,,,COMPLETED,SUCCESS
+icoder_srdd_educ_02_r3,srdd_educ_02,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6923,0.0216,1.0,1.0,0.6923,embedding,1.0,0,0,100.0,32094,0.0,12,69.62,251,,,COMPLETED,SUCCESS
+icoder_srdd_educ_03_r1,srdd_educ_03,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4487,0.0277,1.0,1.0,0.4487,embedding,1.0,0,0,100.0,16199,0.0,10,69.98,168,,,COMPLETED,SUCCESS
+icoder_srdd_educ_03_r2,srdd_educ_03,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6278,0.0621,1.0,1.0,0.6278,embedding,1.0,0,0,100.0,10110,0.0,7,43.12,116,,,COMPLETED,SUCCESS
+icoder_srdd_educ_03_r3,srdd_educ_03,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.3226,0.0241,1.0,1.0,0.3226,embedding,1.0,0,0,100.0,13397,0.0,10,52.67,98,,,COMPLETED,SUCCESS
+icoder_srdd_educ_04_r1_attempt2,srdd_educ_04,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4696,0.019,1.0,1.0,0.4696,embedding,1.0,0,0,100.0,24753,0.0,10,53.17,188,,,COMPLETED,SUCCESS
+icoder_srdd_educ_04_r2,srdd_educ_04,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5051,0.0231,1.0,1.0,0.5051,embedding,1.0,0,0,100.0,21823,0.0,10,51.64,185,,,COMPLETED,SUCCESS
+icoder_srdd_educ_04_r3,srdd_educ_04,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4187,0.0164,1.0,1.0,0.4187,embedding,1.0,0,0,100.0,25462,0.0,10,58.19,281,,,COMPLETED,SUCCESS
+icoder_srdd_work_01_r1,srdd_work_01,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.6022,0.0317,1.0,1.0,0.6022,embedding,1.0,0,0,100.0,18979,0.0,10,48.64,201,,,COMPLETED,SUCCESS
+icoder_srdd_work_01_r2,srdd_work_01,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5058,0.0951,1.0,1.0,0.5058,embedding,1.0,0,0,100.0,5318,0.0,4,20.14,108,,,COMPLETED,SUCCESS
+icoder_srdd_work_01_r3,srdd_work_01,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.7324,0.0307,1.0,1.0,0.7324,embedding,1.0,0,0,100.0,23822,0.0,9,46.8,207,,,COMPLETED,SUCCESS
+icoder_srdd_work_02_r1,srdd_work_02,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5683,0.0287,1.0,1.0,0.5683,embedding,1.0,0,0,100.0,19807,0.0,10,86.48,193,,,COMPLETED,SUCCESS
+icoder_srdd_work_02_r2,srdd_work_02,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4976,0.0254,1.0,1.0,0.4976,embedding,1.0,0,0,100.0,19599,0.0,10,70.9,188,,,COMPLETED,SUCCESS
+icoder_srdd_work_02_r3,srdd_work_02,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.458,0.0239,1.0,1.0,0.458,embedding,1.0,0,0,100.0,19195,0.0,10,52.53,159,,,COMPLETED,SUCCESS
+icoder_srdd_work_03_r1,srdd_work_03,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5868,0.0246,1.0,1.0,0.5868,embedding,1.0,0,0,100.0,23871,0.0,10,52.38,205,,,COMPLETED,SUCCESS
+icoder_srdd_work_03_r2,srdd_work_03,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6235,0.0248,1.0,1.0,0.6235,embedding,1.0,0,0,100.0,25179,0.0,10,57.09,275,,,COMPLETED,SUCCESS
+icoder_srdd_work_03_r3,srdd_work_03,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.252,0.0109,1.0,1.0,0.252,embedding,1.0,0,0,100.0,23214,0.0,10,52.5,304,,,COMPLETED,SUCCESS
+icoder_srdd_work_04_r1,srdd_work_04,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.59,0.0567,1.0,1.0,0.59,embedding,1.0,0,0,100.0,10405,0.0,7,35.98,95,,,COMPLETED,SUCCESS
+icoder_srdd_work_04_r2,srdd_work_04,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5828,0.0332,1.0,1.0,0.5828,embedding,1.0,0,0,100.0,17577,0.0,10,53.98,140,,,COMPLETED,SUCCESS
+icoder_srdd_work_04_r3,srdd_work_04,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6918,0.0458,1.0,1.0,0.6918,embedding,1.0,0,0,100.0,15111,0.0,10,46.32,115,,,COMPLETED,SUCCESS
+icoder_srdd_life_01_r1,srdd_life_01,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5281,0.0222,1.0,1.0,0.5281,embedding,1.0,0,0,100.0,23755,0.0,10,56.25,243,,,COMPLETED,SUCCESS
+icoder_srdd_life_01_r2,srdd_life_01,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5332,0.0208,1.0,1.0,0.5332,embedding,1.0,0,0,100.0,25620,0.0,10,43.62,337,,,COMPLETED,SUCCESS
+icoder_srdd_life_01_r3,srdd_life_01,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5758,0.0268,1.0,1.0,0.5758,embedding,1.0,0,0,100.0,21522,0.0,10,49.69,182,,,COMPLETED,SUCCESS
+icoder_srdd_life_02_r1,srdd_life_02,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.7205,0.0111,1.0,1.0,0.7205,embedding,1.0,0,0,100.0,64889,0.0,14,82.38,536,,,COMPLETED,SUCCESS
+icoder_srdd_life_02_r2,srdd_life_02,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5285,0.0148,1.0,1.0,0.5285,embedding,1.0,0,0,100.0,35766,0.0,10,69.58,472,,,COMPLETED,SUCCESS
+icoder_srdd_life_02_r3,srdd_life_02,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5602,0.0114,1.0,1.0,0.5602,embedding,1.0,0,0,100.0,49182,0.0,12,68.99,426,,,COMPLETED,SUCCESS
+icoder_srdd_life_03_r1,srdd_life_03,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.4746,0.0447,1.0,1.0,0.4746,embedding,1.0,0,0,100.0,10608,0.0,7,20.78,170,,,COMPLETED,SUCCESS
+icoder_srdd_life_03_r2,srdd_life_03,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.36,0.0208,1.0,1.0,0.36,embedding,1.0,0,0,100.0,17340,0.0,10,57.23,122,,,COMPLETED,SUCCESS
+icoder_srdd_life_03_r3,srdd_life_03,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6628,0.0408,1.0,1.0,0.6628,embedding,1.0,0,0,100.0,16254,0.0,7,49.72,210,,,COMPLETED,SUCCESS
+icoder_srdd_life_04_r1,srdd_life_04,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5116,0.039,1.0,1.0,0.5116,embedding,1.0,0,0,100.0,13113,0.0,7,23.56,176,,,COMPLETED,SUCCESS
+icoder_srdd_life_04_r2,srdd_life_04,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5115,0.054,1.0,1.0,0.5115,embedding,1.0,0,0,100.0,9474,0.0,7,48.38,147,,,COMPLETED,SUCCESS
+icoder_srdd_life_04_r3,srdd_life_04,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.5507,0.0407,1.0,1.0,0.5507,embedding,1.0,0,0,100.0,13545,0.0,10,47.25,103,,,COMPLETED,SUCCESS
+icoder_srdd_game_01_r1,srdd_game_01,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.0697,0.0023,0.9318,1.0,0.0748,embedding,1.0,0,0,100.0,30122,0.0,10,49.09,273,,,COMPLETED,SUCCESS
+icoder_srdd_game_01_r2,srdd_game_01,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.2821,0.0172,1.0,1.0,0.2821,embedding,1.0,0,0,100.0,16380,0.0,10,22.92,139,,,COMPLETED,SUCCESS
+icoder_srdd_game_01_r3,srdd_game_01,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.3668,0.0147,1.0,1.0,0.3668,embedding,1.0,0,0,100.0,24984,0.0,10,58.08,173,,,COMPLETED,SUCCESS
+icoder_srdd_game_02_r1,srdd_game_02,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.2936,0.0124,1.0,1.0,0.2936,embedding,1.0,0,0,100.0,23635,0.0,10,56.34,265,,,COMPLETED,SUCCESS
+icoder_srdd_game_02_r2,srdd_game_02,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.2492,0.0045,1.0,1.0,0.2492,embedding,1.0,0,0,100.0,55647,0.0,13,67.94,305,,,COMPLETED,SUCCESS
+icoder_srdd_game_02_r3,srdd_game_02,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4371,0.0044,0.9787,1.0,0.4466,embedding,1.0,0,0,100.0,98242,0.0,16,87.46,593,,,COMPLETED,SUCCESS
+icoder_srdd_game_03_r1,srdd_game_03,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5821,0.0255,0.963,1.0,0.6045,embedding,1.0,0,0,100.0,22835,0.0,10,47.84,235,,,COMPLETED,SUCCESS
+icoder_srdd_game_03_r2,srdd_game_03,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.3923,0.0083,1.0,1.0,0.3923,embedding,1.0,0,0,100.0,47176,0.0,12,59.53,332,,,COMPLETED,SUCCESS
+icoder_srdd_game_03_r3,srdd_game_03,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.3559,0.0114,1.0,1.0,0.3559,embedding,1.0,0,0,100.0,31295,0.0,10,48.58,287,,,COMPLETED,SUCCESS
+icoder_srdd_game_04_r1,srdd_game_04,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5258,0.0187,1.0,1.0,0.5258,embedding,1.0,0,0,100.0,28058,0.0,12,58.43,196,,,COMPLETED,SUCCESS
+icoder_srdd_game_04_r2,srdd_game_04,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5224,0.0181,1.0,1.0,0.5224,embedding,1.0,0,0,100.0,28937,0.0,12,58.47,242,,,COMPLETED,SUCCESS
+icoder_srdd_game_04_r3,srdd_game_04,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4599,0.0132,1.0,1.0,0.4599,embedding,1.0,0,0,100.0,34783,0.0,12,57.22,233,,,COMPLETED,SUCCESS
+icoder_srdd_crea_01_r1,srdd_crea_01,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.439,0.0254,1.0,1.0,0.439,embedding,1.0,0,0,100.0,17264,0.0,10,46.46,125,,,COMPLETED,SUCCESS
+icoder_srdd_crea_01_r2,srdd_crea_01,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.5818,0.0312,1.0,1.0,0.5818,embedding,1.0,0,0,100.0,18638,0.0,10,42.43,136,,,COMPLETED,SUCCESS
+icoder_srdd_crea_01_r3,srdd_crea_01,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4041,0.0222,1.0,1.0,0.4041,embedding,1.0,0,0,100.0,18212,0.0,10,51.26,175,,,COMPLETED,SUCCESS
+icoder_srdd_crea_02_r1,srdd_crea_02,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.594,0.025,1.0,1.0,0.594,embedding,1.0,0,0,100.0,23733,0.0,10,53.47,395,,,COMPLETED,SUCCESS
+icoder_srdd_crea_02_r2,srdd_crea_02,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.4815,0.0228,1.0,1.0,0.4815,embedding,1.0,0,0,100.0,21081,0.0,10,48.27,325,,,COMPLETED,SUCCESS
+icoder_srdd_crea_02_r3,srdd_crea_02,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.2797,0.0101,1.0,1.0,0.2797,embedding,1.0,0,0,100.0,27744,0.0,10,47.38,338,,,COMPLETED,SUCCESS
+icoder_srdd_crea_03_r1,srdd_crea_03,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5648,0.0629,1.0,1.0,0.5648,embedding,1.0,0,0,100.0,8973,0.0,7,33.66,117,,,COMPLETED,SUCCESS
+icoder_srdd_crea_03_r2,srdd_crea_03,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.6131,0.0708,1.0,1.0,0.6131,embedding,1.0,0,0,100.0,8661,0.0,7,36.68,76,,,COMPLETED,SUCCESS
+icoder_srdd_crea_03_r3,srdd_crea_03,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.6666,0.153,1.0,1.0,0.6666,embedding,1.0,0,0,100.0,4358,0.0,4,16.71,70,,,COMPLETED,SUCCESS
+icoder_srdd_crea_04_r1,srdd_crea_04,icoder,gemini,gemini-3.5-flash-lite,,1,A0,v3,true,,0.5449,0.0235,1.0,1.0,0.5449,embedding,1.0,0,0,100.0,23190,0.0,13,62.19,199,,,COMPLETED,SUCCESS
+icoder_srdd_crea_04_r2,srdd_crea_04,icoder,gemini,gemini-3.5-flash-lite,,2,A0,v3,true,,0.3191,0.0158,1.0,1.0,0.3191,embedding,1.0,0,0,100.0,20134,0.0,10,52.26,178,,,COMPLETED,SUCCESS
+icoder_srdd_crea_04_r3,srdd_crea_04,icoder,gemini,gemini-3.5-flash-lite,,3,A0,v3,true,,0.4734,0.0288,1.0,1.0,0.4734,embedding,1.0,0,0,100.0,16442,0.0,10,46.54,144,,,COMPLETED,SUCCESS

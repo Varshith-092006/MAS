@@ -164,6 +164,10 @@ def update_run_in_summary(summary: Dict[str, Any], run_entry: Dict[str, Any]) ->
     summary["runs"] = existing_runs
 
 
+# Output file; tests point this at a temporary folder so they never touch the real results.
+OUT_JSON = "eval/phase2m_pilot_results.json"
+
+
 def run_phase2m_pilot(selected_task_id: Optional[str] = None):
     model_id = "cohere/north-mini-code:free"
     timestamp = int(time.time())
@@ -221,7 +225,7 @@ def run_phase2m_pilot(selected_task_id: Optional[str] = None):
     print(f"  - Cap Breached Today: {ledger_stats['cap_breached']} (Excess: {ledger_stats['excess_transmissions']})")
     print(f"  - Historical October 17 Record: Preserved (54 transmissions / 45 ceiling)")
 
-    out_json = "eval/phase2m_pilot_results.json"
+    out_json = OUT_JSON
     pilot_summary = load_or_init_summary(out_json, model_id, today_str, now_utc)
     pilot_summary["current_utc_time"] = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     pilot_summary["reset_status"] = {

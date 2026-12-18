@@ -387,7 +387,7 @@ def evaluate_stop(self, iteration, current_score,
 - **Rule 3, `max_iterations`:** round 3 reached (`max_iterations` = 3) → STOP, so cost stays bounded.
 - **Otherwise, CONTINUE:** the Developer gets the review findings and test failures and repairs the code.
 
-**Why it matters (and how it differs from iCoder):** iCoder loops until its review and tests pass, with no fixed bound. Our rule stops early when the code is clean, stops when improvements stall, and never goes beyond 3 rounds. When it stops on the limit, the orchestrator keeps the best-scoring round rather than the last one. That's how MAS kept to about 4.4 LLM calls per task.
+**Why it matters (and how it differs from iCoder):** iCoder loops until its review and its tests both pass, or until a maximum of K rounds (its paper does not say what K is; it reports most Sprints finish in 1 to 3 rounds). It has only those two exits. Our rule also stops early when the code is clean, stops when improvements stall, and never goes beyond 3 rounds. When it stops on the limit, the orchestrator keeps the best-scoring round rather than the last one. That's how MAS kept to about 4.4 LLM calls per task.
 
 **Right: real output from the web app's "Run Program" tab**
 The quick test runs a program exactly the way the evaluator did: headless, with no keyboard input, and a 45-second limit.
@@ -583,3 +583,118 @@ Run with `python -m pytest tests/ -q` (result on 25 Nov: 375 passed in about 3 m
 **Where the numbers go:** `eval/runner.py` has each system build its project in `eval/workspaces/<run_id>/`. Then `NeutralEvaluator.evaluate_project(folder, the identical requirement text)` writes the scores to the `metrics` table in `mas.db` (scope "neutral") and to `eval/benchmark_manifest.json`. From there they go to `results.csv` (`eval/reports.py`), then to `eval/stats.py` (bootstrap CI, Wilcoxon), and finally to `reports/` and the web app.
 
 ---
+
+## Q17. Where is our project ahead of iCoder, what did we improve, and what did iCoder leave unsolved that we solved? (explained for a beginner)
+
+**First, the two systems in everyday words.**
+- **iCoder** (You et al., 2026) is like a small software company made of 4 AI workers: one writes down what the customer wants (RABot), one draws the plan (UMLBot), one writes the code (DevBot) and one checks the code (ReviewBot). They work in rounds ("Sprints") until the checker is happy. In its paper it scored high (Quality 0.79 with GPT-4o), better than ChatDev, another AI software company.
+- **MAS** (our project) is the same idea of an AI software team: 7 roles, but only 4 of them are AI. The other 3 are ordinary program code: one decides if the job is simple or big (Router), one actually runs the program to see if it works (Tester), and one gives each round a score and decides when to stop (Reflection).
+
+**The one big difference: who checks the work.** In iCoder, an AI checks the AI's code. That is like a student marking their own exam: it can say "looks fine" when the program actually crashes (an AI that is confidently wrong is said to "hallucinate"). In MAS, the checking that can be done by a machine is done by a machine: we run the program, scan for empty functions, check the design and score the round with code. The AI reviewer only gives its opinion after it has seen those real results.
+
+**What iCoder left open, and what MAS does about it**
+
+| # | Problem left open in iCoder | What MAS does | Our evidence |
+|---|---|---|---|
+| 1 | **Expensive.** About 105,000 tokens per task with GPT-4o, 3.4× ChatDev; about 411,000 with GPT-3.5. | Only 4 AI roles, short typed messages instead of long chat history, Architect skipped for simple jobs, at most 3 repair rounds. | 14,689 tokens and 4.4 AI calls per task: 69% fewer tokens than ChatDev on the same tasks. |
+| 2 | **AI checks AI**, so a reviewer can approve broken code. | The program is really run in every round, and the failure message goes back to the Developer. The reviewer sees that evidence. | 20 of 20 MAS programs ran (ChatDev: 2 of 20). iCoder's paper: 0.95. |
+| 3 | **Testing comes after review**, so a crash is found late. | Tests and checks run every round, before the review. | Most MAS runs finish in 1 or 2 rounds. |
+| 4 | **Only two ways to stop:** review and tests both pass, or K rounds are used up (K is not given in the paper). It also ships the last round, even if an earlier one was better. | Also stops when the score stops improving; never more than 3 rounds; ships the best round, not the last. | Cost per task is predictable and small. |
+| 5 | **Needs a strong paid model** (GPT-4o / GPT-3.5). | Built for a small free model: simple, strict output formats and automatic repair of bad output. | Everything ran on the free Gemini Flash Lite tier, at zero cost. |
+| 6 | **Not reproducible:** iCoder's code is not public, so nobody can rerun it. | Open code, one fixed model, the same text for every system, a frozen scorer, every run saved, 378 automated tests. | Anyone can rerun our benchmark from the repository. |
+| 7 | **Weaker statistics:** the paper reports averages. | Task-by-task comparison with confidence intervals and significance tests, plus repeats and ablations. | MAS higher than ChatDev on 19 of 20 tasks, p = 0.000004. |
+
+**Do the parts we added actually help? (ablation study, 10 tasks, finished 15 Dec 2026)** We switched off one part at a time:
+
+| Version | Quality | Programs that ran |
+|---|---|---|
+| Full MAS | 0.503 | 10/10 |
+| Without the Router (A1) | 0.450 | 10/10 |
+| Without small, focused context (A2) | 0.447 | 10/10 |
+| Without evidence for the reviewer (A3) | 0.452 | 10/10 |
+| Without the repair rounds (A4) | 0.482 | 9/10 |
+
+Every version without one of the parts scored lower than the full system. These are 10 tasks and one repeat, so treat them as early signs, not proof; the paper reports the statistical tests.
+
+**What we must NOT claim.**
+- We did **not** "beat iCoder's score". Its 0.79 and our 0.49 cannot be compared directly: a different model (GPT-4o vs a small free model), different tasks, and a different Consistency scale (the paper min-max normalises it; we use the raw similarity, which lowers every system's Quality, ChatDev's too). iCoder could not be run because its code is not public.
+- Part of our big lead over ChatDev comes from ChatDev doing badly on the small model.
+- Like iCoder, we do not prove the program does exactly what the user wanted. "It runs" is not "it is correct". Future work: tests generated from the requirement itself.
+
+**The one-sentence answer for the reviewer:** "iCoder showed that an AI team with software-engineering steps beats ChatDev, but it is expensive, lets an AI check the AI, and cannot be rerun. MAS keeps iCoder's ideas but moves checking and control into ordinary code: every program it made ran, it used about a seventh of iCoder's published token count and a third of ChatDev's tokens on a free small model, and the whole experiment is open and repeatable. Our absolute score is not directly comparable with iCoder's because the model, tasks and Consistency scale differ."
+
+## Q18. If we want to beat iCoder, what exactly do we need, and how and in which format do we show those tests? (explained for a beginner)
+
+**The race analogy.** Two runners can only be compared if they ran the same track, on the same day, with the same stopwatch. iCoder "ran" with GPT-4o (a strong paid model), on its own task list, and scored one ingredient (Consistency) on a different scale. We ran with a small free model, on our 20 tasks, with our scorer. Their 0.79 and our 0.49 are times from two different tracks, so neither number can "beat" the other. And iCoder's code is not public, so we cannot put it on our track.
+
+**What "beating iCoder" would have to mean.** All four of these must be true:
+1. **Same track:** the same tasks, model, settings, requirement text and scorer for both systems (AGENTS.md rule 5).
+2. **Same runner:** something that really is iCoder. Since the original cannot be run, the only honest option is our own faithful rebuild from the paper, always labelled "iCoder-style baseline (our reimplementation)", never "iCoder".
+3. **Rules fixed before the race:** we write down the winning rule before running, so we cannot pick the rule after seeing the results.
+4. **Enough evidence:** the same task-by-task statistics we already use.
+
+**The rules we would fix in advance.**
+
+| Claim | Measure | Test | We say "MAS wins" only if |
+|---|---|---|---|
+| Higher quality | Quality (C × E × S) per task, mean of 3 repeats | Paired Wilcoxon signed-rank test, 20 tasks | MAS mean is higher and p < 0.05 |
+| Programs that run | Executability | Count, plus the same paired test | MAS runs at least as many |
+| Cheaper | Tokens and LLM calls per task | Paired Wilcoxon | MAS uses fewer, p < 0.05 |
+| Better value | Quality per 1,000 tokens | Paired Wilcoxon | MAS higher, p < 0.05 |
+| Not worse (fallback) | Quality difference | 95% bootstrap confidence interval | The lower end of the interval is above -0.05 |
+
+If quality is not significantly higher, the honest claim becomes the last row plus cost: "as good as an iCoder-style system, at a fraction of the cost."
+
+**Three ways to get there, from most to least realistic.**
+
+| Option | What it takes | Can we do it? |
+|---|---|---|
+| A. Build an iCoder-style baseline (4 AI bots, Sprints, review before tests, as the paper describes) and run it next to MAS, ChatDev and the single agent | Code it from the paper, test it offline, then live runs: about 20-40 AI calls per task, so 1-3 free quota days for 20 tasks | Yes, the only fair route. Needs the maintainer's go-ahead for the live runs |
+| B. Re-run MAS on iCoder's own setup (GPT-4o, their tasks, their Consistency scale) and compare with the published 0.79 | A paid GPT-4o key and their exact task list and normalisation details | No: no budget, and the details needed are not all published |
+| C. Compare our numbers with the published ones | Nothing | Allowed only as "indicative", never as "beaten" (AGENTS.md) |
+
+**How the result would be shown (the formats).**
+1. **Main results table** (like Table I of our paper), one row per system: MAS, iCoder-style baseline, ChatDev, single agent. Columns: Quality with 95% confidence interval, programs that ran, Completeness, Consistency, tokens per task, calls per task, time per task.
+2. **Head-to-head table:** "MAS vs iCoder-style": tasks where MAS is higher out of 20, mean difference, p-value, effect size d_z.
+3. **Rules-and-verdict table:** the table above with a "Result" and a "Met / Not met" column filled in from the data.
+4. **Charts:** a bar chart of Quality with error bars, and a per-task dot chart showing both systems on each of the 20 tasks.
+5. **Cost chart:** quality against tokens per task, one point per system. The top-left corner is "better and cheaper".
+6. **Raw evidence:** every run's row in `results.csv`, the generated code in `eval/workspaces/`, and the script that rebuilds every table (`paper/build_paper.py`). A reviewer can check any number.
+
+All of these come from the same files: the paper, the review deck and the web dashboard show the same numbers.
+
+**What we can already say today, without option A.** MAS uses about a seventh of the tokens iCoder reported (14,689 vs 104,883 per task) and every MAS program ran (20/20, against 0.95 in the iCoder paper). Because the setups differ, we say this is indicative, not a win.
+
+**The one-sentence answer for the reviewer:** "A fair 'beat' needs both systems on the same tasks, model and scorer. iCoder's code isn't public, so the honest way is to rebuild an iCoder-style baseline from the paper, fix the winning rules in advance, and show a head-to-head table with paired tests. Until then we compare with the published numbers as indicative only."
+
+**Update (15 Dec 2026): option A is built.**
+- **The baseline:** `mas/baselines/icoder_style.py` (`--systems icoder`) follows iCoder's paper step by step:
+  - RABot writes user stories and plans the Sprints;
+  - for each Sprint, UMLBot draws PlantUML diagrams and DevBot writes the code;
+  - ReviewBot reviews, using the reverse dependency graph and a design-vs-code comparison;
+  - the program is tested only after the review passes, and a failed test goes back to review;
+  - each Sprint has at most K = 3 rounds.
+- **The rules:** the winning rules H1-H5 and the exact verdict wording were written into `DECISIONS.md` (DEC-056) before any run.
+- **The paper:** `paper/build_paper.py` fills in the head-to-head table automatically and says NOT RUN until the runs exist.
+- **Live runs:** they start only with the maintainer's go-ahead, after the repeats finish:
+
+  ```
+  python scripts/run_december_experiments.py --only ICODER
+  ```
+
+**A correction:** reading the paper again showed that iCoder *does* have a maximum number of rounds, K (its equation 6), though it doesn't say what K is. Q10 and Q17 are corrected.
+
+**Result (18 Dec 2026): the iCoder-style runs are finished** (20 tasks × 3 repeats, the same model and scorer as MAS).
+
+| Rule (fixed in advance) | MAS | iCoder-style | Result |
+|---|---|---|---|
+| H1 higher quality | 0.493 | 0.497 | Not met: no real difference (p = 0.93) |
+| H2 at least as many programs run | 59/60 | 60/60 | Not met (by one run) |
+| H3 cheaper (tokens and calls per task) | 13,956 and 4.5 | 24,421 and 9.8 | **Met**: 43% fewer tokens, 55% fewer calls (p < 0.0001) |
+| H4 better value (quality per 1k tokens) | 0.0445 | 0.0284 | **Met** (p = 0.0017) |
+| H5 not worse | difference -0.004 | | Not met: the 95% CI is [-0.060, +0.052], and its lower end is just past the -0.05 limit |
+
+- **The verdict, using the wording fixed in advance:** neither "MAS beats" nor "MAS matches at lower cost" holds, so the results are reported as they are.
+- **What we can say:** "Against our iCoder-style reimplementation, under identical conditions, MAS reached the same quality with 43% fewer tokens and 55% fewer LLM calls. With 20 tasks we cannot prove the qualities are equal, and MAS was not better."
+- **What we must not say:** "MAS beats iCoder" or "MAS beats the iCoder-style baseline".
+- **In simple words:** both systems wrote equally good programs, but MAS needed about half the work to do it. That is a real result about efficiency, not a win on quality.

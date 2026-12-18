@@ -24,6 +24,12 @@ from scripts.run_phase2m_pilot import (
 from mas.core.governor import ProviderQuotaGovernor
 
 
+@pytest.fixture(autouse=True)
+def _isolated_pilot_output(tmp_path, monkeypatch):
+    """Keep every test away from the real eval/phase2m_pilot_results.json."""
+    monkeypatch.setattr("scripts.run_phase2m_pilot.OUT_JSON", str(tmp_path / "phase2m_pilot_results.json"))
+
+
 def test_1_single_task_filter_selects_only_task_a(tmp_path):
     """Confirm selecting dev_markdown_toc_01 targets ONLY Task A."""
     test_json = tmp_path / "test_results.json"

@@ -20,7 +20,7 @@ export default function AnalyticsDashboard({ runs, analyticsData }) {
     const out = {};
     for (const s of SYSTEMS) {
       const rows = (runs || []).filter(
-        (r) => r.system === s.id && r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED'
+        (r) => r.system === s.id && r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED' && (r.ablation || 'A0') === 'A0'
       );
       out[s.id] = {
         n: rows.length,

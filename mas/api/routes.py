@@ -809,8 +809,14 @@ def get_analytics_summary(
         chatdev_tokens = []
 
         mas_mini_quality = []
+        # DEC-054: paired comparison per task. Ablation runs (A1-A4) are deliberately weakened MAS
+        # variants and are left out; repeats of a task are averaged before pairing.
+        per_task: Dict[str, Dict[str, Dict[str, List[float]]]] = {"mas": {}, "chatdev": {}}
 
         for r in runs:
+            ablation = (r.evaluation.ablation if getattr(r, "evaluation", None) else None) or "A0"
+            if ablation != "A0":
+                continue
             m_dict = metrics_by_run.get(r.run_id, {})
             totals = token_logger.get_run_totals(r.run_id)
             tok = totals["total_tokens"]
@@ -835,6 +841,23 @@ def get_analytics_summary(
                 chatdev_consistency.append(cons)
                 if tok > 0:
                     chatdev_tokens.append(tok)
+            sys_key = r.system.lower()
+            if sys_key in per_task and r.task_id:
+                slot = per_task[sys_key].setdefault(r.task_id, {"quality": [], "completeness": [], "executability": [], "consistency": []})
+                for name, val in (("quality", q), ("completeness", comp), ("executability", exec_val), ("consistency", cons)):
+                    slot[name].append(val)
+
+        # Pair by task: only tasks both systems ran, each the mean over its repeats.
+        shared_tasks = sorted(set(per_task["mas"]) & set(per_task["chatdev"]))
+
+        def _paired(metric: str, system: str) -> List[float]:
+            return [float(np.mean(per_task[system][t][metric])) for t in shared_tasks]
+
+        if shared_tasks:
+            mas_quality, chatdev_quality = _paired("quality", "mas"), _paired("quality", "chatdev")
+            mas_completeness, chatdev_completeness = _paired("completeness", "mas"), _paired("completeness", "chatdev")
+            mas_executability, chatdev_executability = _paired("executability", "mas"), _paired("executability", "chatdev")
+            mas_consistency, chatdev_consistency = _paired("consistency", "mas"), _paired("consistency", "chatdev")
 
         # Compute empirical statistics using eval/stats.py if runs exist
         stat_quality = compare_systems(mas_quality, chatdev_quality, metric_name="Quality") if (mas_quality or chatdev_quality) else {

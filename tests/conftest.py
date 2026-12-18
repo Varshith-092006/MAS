@@ -75,3 +75,11 @@ def setup_isolated_test_database():
             os.remove(test_ledger)
     except Exception:
         pass
+
+
+@pytest.fixture(autouse=True)
+def _isolated_workspaces(tmp_path, monkeypatch):
+    """Benchmark runs inside tests write their generated projects to a temporary folder,
+    never into the real eval/workspaces (DEC-054)."""
+    import eval.runner as _runner
+    monkeypatch.setattr(_runner, "WORKSPACE_BASE", str(tmp_path / "workspaces"))

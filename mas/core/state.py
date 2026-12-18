@@ -1,4 +1,8 @@
-"""Shared LangGraph state definition for MAS workflow."""
+"""Shared state passed between the MAS agents by the orchestrator (mas/core/workflow.py).
+
+MAS does not use LangGraph or LangChain: MASWorkflow is a hand-written orchestrator that follows
+the same state-and-nodes pattern, so every LLM call can be quota-governed and measured exactly.
+"""
 
 from typing import Any, Dict, List, Optional, TypedDict
 

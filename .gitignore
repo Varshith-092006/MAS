@@ -65,3 +65,6 @@ Thumbs.db
 
 # Full mas.db backup taken before the DEC-052 cleanup (local only)
 archive/*.db
+
+# Unattended experiment logs (DEC-054)
+logs/

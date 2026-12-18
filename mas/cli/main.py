@@ -28,8 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--model",
         type=str,
-        default=os.environ.get("OPENROUTER_MODEL", "openrouter/free"),
-        help="Model to use (e.g. 'openrouter/free', 'qwen/qwen-2.5-coder-32b-instruct:free', 'fake', 'openai/gpt-4o')",
+        default=os.environ.get("BENCH_MODEL") or "fake",
+        help="Model to use: the pinned BENCH_MODEL from .env (default), or 'fake' for offline mode with no API calls",
     )
     run_parser.add_argument("--task-id", type=str, default="custom", help="Task ID identifier")
     run_parser.add_argument("--workspace", type=str, default="./workspace", help="Base workspace path")

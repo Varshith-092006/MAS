@@ -206,12 +206,12 @@ def test_9_completed_run_with_missing_required_artifacts_detected():
     assert manifest == []
 
 
-def test_10_chatdev_run_cannot_be_populated_with_mas_result():
+def test_10_chatdev_run_cannot_be_populated_with_mas_result(tmp_path):
     """Test 10: A ChatDev run cannot be populated with a MAS result."""
     cd_adapter = ChatDevAdapter()
     output = cd_adapter.run_task(
         task={"task_id": "test_t1", "name": "Task 1", "description": "Do X"},
-        output_base_dir="./eval/workspaces",
+        output_base_dir=str(tmp_path),
         model="fake",
         use_fake=True,
     )

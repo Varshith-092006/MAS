@@ -19,7 +19,7 @@ weaker than the paper), **Missing**, **Extra** (MAS-only improvement).
 | ReviewBot multi-dimensional review (3.2.4) | `ReviewerAgent`, grounded in AST, Ruff, Bandit, sandbox, tests and conformance | Done / Extra | Evidence-grounded (ablation A3 removes the evidence). Runs once per run, skipped only after a PASS. |
 | Placeholder check: no TODO or `pass` (3.2.4) | Placeholder scan in `TesterAgent` + `DeterministicRepairChecker` | Done | Feeds the repair loop and the Reflection completeness signal. |
 | Automated testing module (3.2.4) | `TesterAgent`, deterministic (Phase 8) | Done | Real smoke run, `--help` check, placeholder scan, developer tests. 0 LLM calls. |
-| Iterative control S_i = (C_i, R_i, D_i, T_i) (3.3.4) | `ReflectionAgent` + `AdaptiveStopper` | Done / Extra | Weighted adaptive score with an epsilon/patience stop. The paper loops until tests pass. |
+| Iterative control S_i = (C_i, R_i, D_i, T_i) (3.3.4) | `ReflectionAgent` + `AdaptiveStopper` | Done / Extra | Weighted adaptive score with an epsilon/patience stop. The paper stops when review and tests pass or after K iterations (K not stated). |
 | Human intervention interface (3.1) | `mas/core/change_request.py`, API and frontend | Partial | Change requests between runs. No mid-sprint approval. |
 
 ## Evaluation (paper Sec. 4)
@@ -38,7 +38,10 @@ weaker than the paper), **Missing**, **Extra** (MAS-only improvement).
 
 ## Honest gaps
 
-1. No official benchmark numbers yet. They need a Gemini API key and the maintainer's go-ahead (`RUN_FINAL.md`).
-2. Single sprint per run; no multi-subsystem backlog.
-3. Text class diagram only; no PlantUML multi-view design.
-4. All historical live runs in `mas.db` used OpenRouter free models and older MAS versions. They are shown only as EXPLORATORY data in the dashboard.
+1. Single sprint per run; no multi-subsystem backlog.
+2. Text class diagram only; no PlantUML multi-view design.
+3. Two complexity levels (SIMPLE, STRUCTURED) instead of 1 to 5+ subsystems.
+4. One small model (`gemini-3.5-flash-lite`, free tier); the paper used GPT-4o and GPT-3.5 Turbo, so published numbers are indicative only.
+5. Consistency is clipped raw cosine similarity; the paper min-max normalises, so absolute Consistency and Quality values are on a different scale.
+
+Official results: 60 runs of series v3 (DEC-049); ablations A1-A4 and repeats 2-3 are run in December 2026 (DEC-054); see DECISIONS.md for their status.

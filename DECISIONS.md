@@ -948,3 +948,150 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
   - Nothing is re-scored, and the frozen evaluator is not changed.
 - **Checked on real runs**: `mas_srdd_work_02_r1` and `single_srdd_crea_01_r1` pass, and `cd_srdd_crea_01_r1` fails with `NameError: name 'main' is not defined`, matching their official executability (1, 1, 0). A real console window was opened from a throwaway test program; it ran in the copy with its arguments.
 - **Tests**: `tests/test_program_runner.py` (8 tests: entry-point order, output capture, crash reporting, original folder untouched, no secrets in the environment, launcher arguments and copy folder, local-only open, unknown or escaping run IDs refused). 375 tests pass.
+
+## DEC-054 (2026-12-15) - December experiments, analytics pairing fix, hermetic tests, IEEE paper
+
+- **Request**: the maintainer approved the remaining live experiments (ablations A1-A4 on the first 10 tasks, MAS only; repeats 2 and 3 of all 20 tasks for MAS, ChatDev and the single agent) and asked for an IEEE-format research paper.
+- **Experiment driver** (`scripts/run_december_experiments.py`): runs the existing `eval.runner` with `--resume --stop-at-budget` step by step (A1, A2, A3, A4, then repeats 2-3), counts official v3 rows in `results.csv`, sleeps until the quota reset (midnight America/Los_Angeles) when fewer than 20 requests are left, and waits 20 minutes after a provider outage. It never reruns a finished row and never retries for quality. Log: `logs/december_experiments.log` (git-ignored).
+  - Real cause of the runner stalls on 15 Dec: the user-site `torchvision` 0.15.2 does not match `torch` 2.15, so loading the embedder made Windows show an "Entry Point Not Found" dialog, and the runner waited until someone clicked OK. The driver now turns off such dialogs (`SetErrorMode`, inherited by the runners); the embedder loads normally without torchvision, which MAS does not use. It also runs the embedder offline (`HF_HUB_OFFLINE=1`; the model is cached).
+  - MAS system code is unchanged, so the series stays v3. Provider 503 "high demand" errors seen on 15 Dec are infrastructure errors and are retried by the existing logic.
+- **Analytics fix** (`mas/api/routes.py`, `/analytics/summary`): the paired tests now pair MAS and ChatDev per task (mean over repeats) and ignore ablation runs. Before, the two lists were unpaired and of unequal length, which gave p = 1.0 and d = 0. The UI pages (`AnalyticsDashboard.jsx`, `ComparisonsAndStats.jsx`) also exclude ablation runs and average repeats per task.
+- **Hermetic tests**: `eval/runner.py` now writes generated projects to `WORKSPACE_BASE` (default unchanged, `./eval/workspaces`); `tests/conftest.py` points it at a temporary folder. `scripts/run_phase2m_pilot.py` writes to `OUT_JSON`, which the pilot tests redirect. The test suite no longer creates `sim_*` / `chatdev_test_*` folders or rewrites `eval/phase2m_pilot_results.json`. No behaviour was changed, so no assertions changed.
+- **Clean-ups**:
+  - the `mas/core/state.py` docstring no longer says LangGraph;
+  - the CLI default model is `BENCH_MODEL` (or `fake`), not the old OpenRouter free router;
+  - the unused `TokenCostChart.jsx` was deleted;
+  - `PAPER_MAPPING.md` "Honest gaps" was updated.
+- **Paper**: `paper/build_paper.py` generates `paper/MAS_paper.tex` (IEEEtran, for Overleaf) and a two-column PDF preview from the official v3 rows of `results.csv`. Tables whose runs are not finished print NOT RUN. Re-run it after the experiments finish.
+- **Known limitation, documented only**: the frozen evaluator gives Completeness 1.0 to a file that fails to parse, because it cannot count its functions. Executability still scores such a project 0, so Quality is not inflated. Not changed (AGENTS.md rule 4).
+
+## DEC-055 (2026-12-15) - Runner record-keeping fixes; lost first attempts restored
+
+- **What happened**: during the December ablations a runner was stopped mid-step three times:
+  - once by the 4-minute time limit of a foreground diagnostic run;
+  - twice by driver restarts while the 20-minute stall was being fixed.
+  Two runner flaws then showed up:
+  1. **Saving only at the end.** The runner wrote `benchmark_manifest.json` / `results.csv` only when a whole step finished. Tasks it had already finished were lost, and `--resume` ran them again. The re-run then became the official row, although the protocol says the official row is the first attempt without an infrastructure failure.
+  2. **Reused run IDs.** `resolve_attempt_run_id` looked only at `mas.db`. DEC-052 had removed old rows there, so new runs reused old IDs and overwrote 15 old (pre-December, non-v3) manifest records.
+- **Runner fixes** (`eval/runner.py`, record-keeping only; MAS agents and the evaluator are unchanged, so the series stays v3):
+  - finished runs are saved before each new task starts;
+  - an ID counts as taken if the manifest or `mas.db` holds it;
+  - the single-agent baseline now receives the runner's workspace folder (the last test-suite leak into `eval/workspaces`).
+  - Tests: `tests/test_dec055_runner_safety.py` (3 tests).
+- **Repair** (`scripts/repair_manifest_dec055.py`, can be re-run safely):
+  - The 15 overwritten old records were copied from git HEAD into `manifest["superseded_runs"]`. They are kept for history and take no part in official-row selection.
+  - The 5 finished first attempts that were lost were restored from `mas.db`, which stores every metric and model call; the served model was checked against the pinned model. Restored records carry `restored_by`, and their `iterations` / `complexity` fields are null because `mas.db` does not store them.
+
+  | Ablation, task | First attempt (now official) | Re-run (now a later attempt) |
+  |---|---|---|
+  | A1 srdd_educ_01 | 0.4497 | 0.6544 |
+  | A1 srdd_educ_02 | 0.6187 | 0.6015 |
+  | A1 srdd_educ_03 | 0.3414 | 0.2744 |
+  | A3 srdd_educ_01 | 0.5325 | 0.5218 |
+  | A3 srdd_educ_02 | 0.5466 | 0.5410 |
+
+  Two further attempts were cut off before they finished: A1 srdd_educ_04 (by the time limit) and A3 srdd_educ_03 (by a restart). They have no score, were never in the manifest, and count as infrastructure interruptions.
+- **Unchanged**: all 60 official A0 rows (repeat 1). MAS 0.4929, single agent 0.3833, ChatDev 0.0546.
+- **Dialog stall**: the "Entry Point Not Found" dialog the maintainer saw comes from the user-site torchvision 0.15.2, which does not match torch 2.15. The experiment driver now turns such dialogs off (see DEC-054). Optional clean-up, not done: `pip uninstall torchvision` (MAS does not use it).
+
+## DEC-056 (2026-12-15) - iCoder-style baseline (our reimplementation) and the head-to-head rules, fixed before any run
+
+- **Why**: iCoder's code is not public, so its published numbers (GPT-4o, other tasks, min-max normalised Consistency) cannot be compared with ours. A fair comparison needs iCoder's method run under our conditions. The maintainer approved building it on 15 Dec 2026. Live runs need a separate go-ahead.
+- **What**: `mas/baselines/icoder_style.py` (system id `icoder`), built from Sections 3.2-3.3 of the paper. Always call it "iCoder-style baseline (our reimplementation)", never "iCoder".
+  - **RABot** splits the requirement into subsystems, using the paper's complexity rule. It writes user stories ("As a [role], I want to [action], so that [goal]") with acceptance criteria and a priority, and plans the Sprint backlog.
+  - **Per Sprint**:
+    - UMLBot draws the PlantUML use case, class, sequence and activity views. Its prompt asks for step-by-step reasoning and shows one generic format example.
+    - DevBot writes the code under the UML constraints and folds in the code from earlier Sprints.
+    - Then iterations i = 1..K, following the paper's eq. 1-6:
+      - deterministic reverse analysis: the code dependency graph and cycles, a reverse UML from the code compared with the design UML, and a TODO/`pass` scan;
+      - ReviewBot gives a decision D_i;
+      - if D_i = 1, DevBot revises the code;
+      - if D_i = 0, the program is tested (T_i);
+      - a failed test goes back to the review stage;
+      - stop when D_i = 0 and T_i = 1, or when i = K.
+- **Choices the paper leaves open** (fixed here, before any run):
+  - K = 3 (the paper reports that most Sprints finish in 1-3 iterations);
+  - at most 3 Sprints per task, to fit the free tier;
+  - T_i is the headless smoke run of the entry point;
+  - if ReviewBot's output cannot be read, the deterministic findings decide;
+  - if RABot's plan cannot be read, the whole requirement becomes one Sprint (no retry).
+- **Fairness**: the same requirement text, provider, model, temperature 0, seed, output cap, token logger, 100,000-token per-run cap and frozen evaluator as the other systems. DevBot uses the same generic generation rules as MAS and the single agent. A test checks that the prompts contain no task names. MAS code is not changed, so the series stays v3.
+- **Runner**: `--systems icoder`; the request reserve is 26 per task. `tests/test_icoder_style_baseline.py` has 8 offline tests:
+  - review comes before test, and a REVISE triggers a DevBot fix;
+  - a failed test goes back to review with its output;
+  - at most K reviews per Sprint;
+  - the Sprint cap;
+  - the fallback plan;
+  - the reverse analysis;
+  - no task names in the prompts;
+  - a runner simulation.
+- **Correction**: earlier documents said that iCoder's loop had no fixed bound. That is wrong: the paper has a maximum K (eq. 6), but does not give its value. Corrected in `review_QA.md` (Q10, Q17), `PAPER_MAPPING.md` and the paper text.
+
+### Head-to-head rules, fixed before any iCoder-style run (pre-registration)
+
+- **Data**: 20 tasks (`eval/tasks_v2.json`), official v3 rows, ablation A0. For each task, use the mean over the repeats that both MAS and the iCoder-style baseline have completed for all 20 tasks.
+- **Tests**: two-sided Wilcoxon signed-rank tests, paired by task, α = 0.05. Effect size d_z. 95% bootstrap confidence interval (10,000 resamples) for the mean difference.
+
+| # | Claim | Measure | "MAS wins" only if |
+|---|---|---|---|
+| H1 | Higher quality | Quality | MAS mean is higher and p < 0.05 |
+| H2 | At least as many programs run | Executability (runs that start) | MAS count ≥ iCoder-style count |
+| H3 | Cheaper | Tokens per task, and LLM calls per task | MAS lower on both, p < 0.05 each |
+| H4 | Better value | Quality per 1,000 tokens | MAS higher, p < 0.05 |
+| H5 | Not worse (used only if H1 fails) | Mean quality difference, MAS - iCoder-style | Lower end of the 95% CI > -0.05 |
+
+- **Verdict wording, fixed now**:
+  - "MAS beats the iCoder-style baseline under identical conditions" only if H1 and H3 hold.
+  - "MAS matches the iCoder-style baseline at lower cost" if H1 fails but H5 and H3 hold.
+  - Otherwise report the results as they are.
+  - Never write "MAS beats iCoder".
+- These rules are not changed after results exist. Any change gets a new DEC entry that says so.
+
+## DEC-057 (2026-12-15) - Go-ahead for iCoder-style live runs; repeats driver death; save after every run
+
+- **Go-ahead**: on 15 Dec 2026 the maintainer approved the live iCoder-style runs (20 tasks × 3 repeats) "after repeats".
+  - The experiments now run as one chain in a hidden window: repeats first, then `--only ICODER`.
+  - The ICODER step refuses to start until all repeat-2 and repeat-3 rows exist (`REQUIRES` in the driver).
+- **Early start, stopped**: the first chain was a waiter that started ICODER as soon as the repeats driver exited. That driver was already dead, so ICODER started at 14:42:59, before the repeats were done.
+  - It was stopped about 10 s later, while the embedding model was still loading.
+  - It made 0 model calls, and no icoder run exists in `mas.db` or the manifest.
+- **Repeats driver death**: the driver and its runner disappeared at about 13:46 IST without any log message. The likeliest cause is that their minimized console window was closed.
+  - The driver now runs with no window.
+  - It logs its start (pid, arguments) and any crash with a traceback.
+- **Save after every run**: DEC-055 saved finished runs before each new task. Two runs finished inside task 5 (`mas_srdd_work_01_r2`, 0.4729; `cd_srdd_work_01_r2`, 0.0) but were not saved when the driver died. The runner now also saves after every single finished run (test added).
+- **Repair**: both runs were restored from `mas.db` by `scripts/repair_manifest_dec055.py` and are the official repeat-2 rows. The script also preserved 2 more old records that had been overwritten before the ID fix.
+  - ChatDev's wall-clock time is not stored in `mas.db`, so the restored ChatDev record has `wall_clock_seconds = null`.
+  - The single-agent run of that task (`single_srdd_work_01_r2`) had generated its code but was never scored. It counts as an infrastructure interruption and is re-run.
+
+## DEC-058 (2026-12-15) - Driver crashed instead of sleeping until the quota reset
+
+- At 15:34 IST the daily quota ran out (8 requests left) and the runner stopped cleanly. The driver then crashed while working out the reset time, because Windows Python has no time-zone data (`tzdata` is not installed), so `ZoneInfo("America/Los_Angeles")` failed.
+- Nothing was lost: every finished run had already been saved. The chained ICODER step correctly refused to start, because the repeats were unfinished.
+- Fix: `scripts/run_december_experiments.py` falls back to fixed UTC-8, the same fallback the quota governor already uses, so both agree on when the quota day resets. A test covers the case with no time-zone data.
+- The runs that failed from provider overload (HTTP 503) are infrastructure failures and are re-run on resume, as the rules allow.
+
+## DEC-059 (2026-12-18) - All experiments finished; head-to-head verdict; paper text
+
+- **Finished**:
+  - repeats 2 and 3 (MAS, ChatDev, single agent: 20/20 each);
+  - iCoder-style baseline, 20 tasks × 3 repeats.
+  - All official rows are the first non-infrastructure attempt in series v3.
+  - Runs that failed from provider overload (HTTP 503) or the laptop shutting down were re-run, as the rules allow. No run was repeated to improve its score.
+- **Main results (3 repeats, mean over repeats per task)**:
+  - MAS 0.493, single agent 0.396, ChatDev 0.103;
+  - MAS vs ChatDev: higher on 20/20 tasks, p < 0.0001;
+  - MAS vs single agent: p = 0.033.
+- **Head-to-head with the iCoder-style baseline (rules from DEC-056, applied unchanged)**:
+  - H1 not met: 0.493 vs 0.497, p = 0.93, d_z = -0.03.
+  - H2 not met: 59/60 vs 60/60 programs ran.
+  - H3 met: 13,956 vs 24,421 tokens and 4.5 vs 9.8 calls per task, both p < 0.0001.
+  - H4 met: 0.0445 vs 0.0284 quality per 1k tokens, p = 0.0017.
+  - H5 not met: mean difference -0.004, 95% CI [-0.060, +0.052]; the lower end is below the -0.05 margin.
+  - **Verdict: neither pre-registered verdict holds; the results are reported as they are.** The paper says this in its abstract, the head-to-head section and its conclusion. It never says MAS beats iCoder or the iCoder-style baseline.
+- **Record fix**: `mas_srdd_educ_01_r3_attempt5` is a real failure: the Developer's output could not be parsed, so quality is 0. Its record had no `llm_calls` or `executability`.
+  - They were filled in from `mas.db`: 4 recorded model calls, and executability 0 because no program was produced.
+  - The record is marked with `llm_calls_source`.
+- **`results.csv`**: it was accidentally overwritten by a wrong export call and was regenerated from the manifest (280 official v3 rows).
+- **Paper**:
+  - `paper/build_paper.py` adds a data-driven sentence on the iCoder-style result to the abstract and the conclusion, plus a paragraph interpreting Table IV. The paragraph covers equal quality, the lower cost, and why equivalence is not shown.
+  - It removed one wording claim that was not backed by data.

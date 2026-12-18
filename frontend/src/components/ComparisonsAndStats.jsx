@@ -21,11 +21,17 @@ const mean = (vals) => (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.len
 
 export default function ComparisonsAndStats({ runs }) {
   const data = useMemo(() => {
-    const scored = (runs || []).filter((r) => r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED');
+    // Ablation runs (A1-A4) are deliberately weakened MAS variants: never mixed into the comparison.
+    const scored = (runs || []).filter((r) => r.quality != null && r.model !== 'fake' && r.execution_mode !== 'SIMULATED' && (r.ablation || 'A0') === 'A0');
     const bySys = {};
     for (const s of SYSTEMS) {
       const rows = scored.filter((r) => r.system === s.id);
-      const byTask = Object.fromEntries(rows.map((r) => [r.task_id, r]));
+      // Average repeats of the same task, so each task counts once in the head-to-head.
+      const groups = {};
+      for (const r of rows) (groups[r.task_id] = groups[r.task_id] || []).push(r.quality);
+      const byTask = Object.fromEntries(
+        Object.entries(groups).map(([t, qs]) => [t, { quality: qs.reduce((a, b) => a + b, 0) / qs.length }])
+      );
       bySys[s.id] = { rows, byTask };
     }
     // Head-to-head on the same task: how often MAS scored higher, lower or the same.

@@ -34,6 +34,10 @@ from mas.db.session import get_session, init_db
 MANIFEST_FILE = os.path.abspath("eval/benchmark_manifest.json")
 
 
+# Where generated projects are written. Tests point this at a temporary folder.
+WORKSPACE_BASE = "./eval/workspaces"
+
+
 def load_benchmark_manifest(manifest_path: Optional[str] = None) -> Dict[str, Any]:
     """Loads the persistent benchmark execution manifest."""
     target = manifest_path or MANIFEST_FILE
@@ -67,15 +71,22 @@ def resolve_attempt_run_id(
 ) -> str:
     """Resolves an attempt-scoped run ID ensuring historical attempts are preserved."""
     canonical_id = f"{prefix}{system}_{task_id}_r{repeat_no}"
+    # The manifest keeps every attempt ever made, even when its database row was removed (DEC-052),
+    # so an ID is free only if neither holds it (DEC-055). Reusing an ID would overwrite history.
+    try:
+        manifest_ids = {r.get("run_id") for r in load_benchmark_manifest(MANIFEST_FILE).get("runs", [])}
+    except Exception:
+        manifest_ids = set()
     try:
         with get_session() as session:
-            existing = session.query(Run).filter(Run.run_id == canonical_id).first()
-            if not existing and not start_attempt:
+            def taken(rid: str) -> bool:
+                return rid in manifest_ids or session.query(Run).filter(Run.run_id == rid).first() is not None
+            if not taken(canonical_id) and not start_attempt:
                 return canonical_id
             attempt = start_attempt if start_attempt is not None else 2
             while True:
                 candidate = f"{canonical_id}_attempt{attempt}"
-                if not session.query(Run).filter(Run.run_id == candidate).first():
+                if not taken(candidate):
                     return candidate
                 attempt += 1
     except Exception:
@@ -93,7 +104,8 @@ def current_series() -> str:
 
 # DEC-048: requests one task may need per system, from the observed maxima (MAS 11 calls, ChatDev 15,
 # single 1) plus headroom for transient-error retries, which also count against the daily budget.
-TASK_REQUEST_RESERVE = {"mas": 16, "chatdev": 18, "single": 3}
+# icoder (DEC-056): 1 RABot + up to 3 Sprints x (UMLBot + DevBot + up to 3 ReviewBot + 2 fixes) = 22, plus retries.
+TASK_REQUEST_RESERVE = {"mas": 16, "chatdev": 18, "single": 3, "icoder": 26}
 
 
 def budget_allows_task(governor: Any, pending_systems: List[str]) -> Tuple[bool, int, int]:
@@ -745,7 +757,7 @@ class EvaluationRunner:
             task_id=selected_task["task_id"],
             model_name=model,
             run_id=mas_run_id,
-            workspace_base="./eval/workspaces",
+            workspace_base=WORKSPACE_BASE,
         )
 
         # Neutral evaluation of MAS output
@@ -762,7 +774,7 @@ class EvaluationRunner:
         cd_task["description"] = req
         cd_output = cd_adapter.run_task(
             task=cd_task,
-            output_base_dir="./eval/workspaces",
+            output_base_dir=WORKSPACE_BASE,
             model=model,
             run_id=f"pilot_chatdev_{selected_task['task_id']}_{timestamp}",
             use_fake=use_fake,
@@ -829,14 +841,19 @@ class EvaluationRunner:
         eval_id: str,
         use_fake: bool,
         token_cap: int,
+        system: str = "single",
     ) -> Dict[str, Any]:
-        """Runs the single-call baseline and scores it with the same frozen evaluator."""
-        from mas.baselines.single_agent import SingleAgentBaseline
+        """Runs a baseline (the single-call agent, or the iCoder-style baseline of DEC-056) and scores it
+        with the same frozen evaluator."""
+        if system == "icoder":
+            from mas.baselines.icoder_style import ICoderStyleBaseline as Baseline
+        else:
+            from mas.baselines.single_agent import SingleAgentBaseline as Baseline
 
         exec_mode = "SIMULATED" if use_fake else "LIVE_API"
         prov_mode = "SIMULATED" if use_fake else "PROVIDER_REPORTED"
         t_start = datetime.utcnow()
-        out = SingleAgentBaseline(llm).run(requirement=req, run_id=run_id, model=model)
+        out = Baseline(llm).run(requirement=req, run_id=run_id, model=model, workspace_base=WORKSPACE_BASE)
         t_end = datetime.utcnow()
         totals = token_logger.get_run_totals(run_id)
         tot_tok = totals.get("total_tokens", 0)
@@ -866,7 +883,7 @@ class EvaluationRunner:
             "run_id": run_id,
             "task_id": t_id,
             "task_name": t_name,
-            "system": "single",
+            "system": system,
             "model": model,
             "repeat_no": r_num,
             "ablation": ablation,
@@ -894,8 +911,13 @@ class EvaluationRunner:
         }
         if out.get("error"):
             rec["error"] = out["error"]
+        if system == "icoder":
+            rec["iterations"] = out.get("iterations")
+            rec["sprints"] = out.get("sprints")
+            rec["complexity"] = out.get("complexity")
         q_disp = f"{q:.4f}" if q is not None else "None"
-        print(f"   [{status}] SINGLE:  Quality={q_disp} | Tokens={tot_tok} | Calls={rec['llm_calls']}")
+        label = "ICODER: " if system == "icoder" else "SINGLE: "
+        print(f"   [{status}] {label} Quality={q_disp} | Tokens={tot_tok} | Calls={rec['llm_calls']}")
         return rec
 
     def run_benchmark(
@@ -999,12 +1021,30 @@ class EvaluationRunner:
         mas_records = []
         cd_records = []
         sa_records = []
+        ic_records = []
         all_records = []
 
         llm = FakeLLMProvider() if use_fake else OpenRouterProvider(default_model=model)
 
+        def _checkpoint(records):
+            """Save finished runs after every run and before every task (DEC-055), so a stopped or killed runner never
+            loses completed work and never re-runs it on resume."""
+            if not records:
+                return
+            try:
+                from eval.provider_config import resolve_provider_settings
+                _p = "fake" if use_fake else resolve_provider_settings().provider_type
+            except Exception:
+                _p = "fake" if use_fake else "unknown"
+            for _r in records:
+                _r.setdefault("provider", _p)
+                _r.setdefault("series", series)
+            _m = update_benchmark_manifest(records)
+            export_results_csv(_m.get("runs", []), self.results_path)
+
         budget_stopped = False
         for t_idx, task in enumerate(tasks):
+            _checkpoint(all_records)
             if budget_stopped:
                 break
             t_id = task.get("task_id", f"task_{t_idx+1:02d}")
@@ -1051,7 +1091,7 @@ class EvaluationRunner:
                                 task_id=t_id,
                                 model_name=model,
                                 run_id=mas_run_id,
-                                workspace_base="./eval/workspaces",
+                                workspace_base=WORKSPACE_BASE,
                                 ablation=ablation,
                             )
                             t_end = datetime.utcnow()
@@ -1153,6 +1193,7 @@ class EvaluationRunner:
                                 rec["error"] = mas_failure_reason
                             mas_records.append(rec)
                             all_records.append(rec)
+                            _checkpoint(all_records)  # DEC-055: save each finished run at once
                             mas_q_disp = f"{q:.4f}" if q is not None else "None"
                             mas_q1k_disp = f"{q1k:.4f}" if q1k is not None else "None"
                             print(f"   [{actual_mas_status}] MAS:     Quality={mas_q_disp} | Tokens={tot_tok} | Quality/1k={mas_q1k_disp}")
@@ -1216,6 +1257,7 @@ class EvaluationRunner:
                             }
                             mas_records.append(fail_rec)
                             all_records.append(fail_rec)
+                            _checkpoint(all_records)  # DEC-055: save each finished run at once
 
                 # 2. Run ChatDev
                 if "chatdev" in systems:
@@ -1261,13 +1303,14 @@ class EvaluationRunner:
                             }
                             cd_records.append(rec)
                             all_records.append(rec)
+                            _checkpoint(all_records)  # DEC-055: save each finished run at once
                             print(f"   [SKIPPED] ChatDev: Halted by transmission governor")
                         else:
                             try:
                                 cd_adapter = ChatDevAdapter(llm=llm, proxy_url="http://127.0.0.1:8089/v1")
                                 cd_out = cd_adapter.run_task(
                                     task=cd_task,
-                                    output_base_dir="./eval/workspaces",
+                                    output_base_dir=WORKSPACE_BASE,
                                     model=model,
                                     run_id=cd_run_id,
                                     use_fake=use_fake,
@@ -1381,6 +1424,7 @@ class EvaluationRunner:
                                     rec["error"] = cd_failure_reason
                                 cd_records.append(rec)
                                 all_records.append(rec)
+                                _checkpoint(all_records)  # DEC-055: save each finished run at once
                                 cd_q_disp = f"{q:.4f}" if q is not None else "None"
                                 cd_q1k_disp = f"{q1k:.4f}" if q1k is not None else "None"
                                 print(f"   [{actual_cd_status}] ChatDev: Quality={cd_q_disp} | Tokens={tot_tok} | Quality/1k={cd_q1k_disp}")
@@ -1444,6 +1488,7 @@ class EvaluationRunner:
                                 }
                                 cd_records.append(fail_rec)
                                 all_records.append(fail_rec)
+                                _checkpoint(all_records)  # DEC-055: save each finished run at once
 
                 # 3. Run single-agent baseline (1 LLM call per task)
                 if "single" in systems:
@@ -1459,6 +1504,23 @@ class EvaluationRunner:
                         )
                         sa_records.append(rec)
                         all_records.append(rec)
+                        _checkpoint(all_records)  # DEC-055: save each finished run at once
+
+                # 4. iCoder-style baseline (DEC-056; our reimplementation of iCoder from its paper)
+                if "icoder" in systems:
+                    ic_key = (t_id, "icoder", r_num, ablation)
+                    if resume and ic_key in completed_keys:
+                        print(f"   [SKIPPED] ICODER: Task {t_id} repeat {r_num} already has official row on resume.")
+                    else:
+                        ic_run_id = resolve_attempt_run_id(prefix, "icoder", t_id, r_num, start_attempt=attempt)
+                        rec = self._run_single_agent(
+                            llm=llm, req=req, t_id=t_id, t_name=t_name, model=model, r_num=r_num,
+                            ablation=ablation, run_id=ic_run_id, eval_id=eval_id, use_fake=use_fake,
+                            token_cap=token_cap, system="icoder",
+                        )
+                        ic_records.append(rec)
+                        all_records.append(rec)
+                        _checkpoint(all_records)  # DEC-055: save each finished run at once
 
         # Tag provider on every record so reports can separate official (gemini) runs
         try:
@@ -1507,6 +1569,10 @@ class EvaluationRunner:
         _line("MAS Quality:         ", mas_records, mas_valid_q, mas_avg_q, mas_avg_tok)
         _line("ChatDev Quality:     ", cd_records, cd_valid_q, cd_avg_q, cd_avg_tok)
         _line("Single-agent Quality:", sa_records, sa_valid_q, sa_avg_q, sa_avg_tok)
+        ic_valid_q = [r["quality"] for r in ic_records if r.get("quality") is not None]
+        _line("iCoder-style Quality:", ic_records, ic_valid_q,
+              sum(ic_valid_q) / len(ic_valid_q) if ic_valid_q else 0.0,
+              sum(r["tokens"] for r in ic_records) / len(ic_records) if ic_records else 0.0)
         print(f"Manifest Updated:    {MANIFEST_FILE} (Completed Paired Repeats: {manifest['summary']['completed_paired_repeats']})")
         print("-" * 70)
         if cd_valid_q and mas_valid_q and cd_avg_q > 0:
@@ -1636,7 +1702,7 @@ def reset_environment():
     Base.metadata.create_all(bind=eng)
 
     print("Cleaning workspaces...")
-    for ws_dir in ["./workspace", "./eval/workspaces"]:
+    for ws_dir in ["./workspace", WORKSPACE_BASE]:
         if os.path.exists(ws_dir):
             for item in os.listdir(ws_dir):
                 item_path = os.path.join(ws_dir, item)

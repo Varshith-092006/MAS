@@ -20433,5 +20433,6 @@
       "paired_counterpart_run_id": null,
       "superseded_note": "DEC-055: run ID reused by a December run; original kept here"
     }
-  ]
+  ],
+  "tasks_heldout_v4_sha256": "6ba180d1c3f333660a8a1b7b9eb8720bd86a6267778f8d9460be1dfd8acb0594"
 }

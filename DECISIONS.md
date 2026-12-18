@@ -1127,3 +1127,34 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
 - **Series**: `benchmark.series` is now `"v4"`, so new runs never mix with the frozen v3 results. The paper and the app read v3 explicitly. `scripts/run_december_experiments.py` refuses to start unless the series is v3, and `test_current_series_from_config` now expects v4 (a deliberate change).
 - **Tests**: `tests/test_dec061_feature_checklist.py` (17 offline tests).
 - **Not done**: no live run has used these changes. Measuring them needs the maintainer's go-ahead and new held-out tasks.
+
+## DEC-062 (2026-12-18) - Held-out test of MAS v4 against the iCoder-style baseline: tasks and rules fixed before any run
+
+- **Go-ahead**: on 18 Dec 2026 the maintainer asked to "start the live test on 20 new tasks".
+- **Tasks**: `eval/tasks_heldout_v4.json`, 20 tasks with IDs `srddh_*`, selected by `scripts/select_heldout_tasks.py`.
+  - It uses the same method as `scripts/select_tasks.py`: 4 per major category, 40-80-word descriptions, no duplicate names.
+  - The fixed seed is 20261218, and every task in `eval/tasks.json` and `eval/tasks_v2.json` is excluded. Neither system was developed or tuned on these tasks.
+  - SHA-256 `6ba180d1c3f333660a8a1b7b9eb8720bd86a6267778f8d9460be1dfd8acb0594`, recorded in the manifest as `tasks_heldout_v4_sha256`.
+- **Systems**:
+  - MAS at series v4 (feature checklist and format repair on, DEC-061);
+  - the unchanged iCoder-style baseline (DEC-056).
+  - Same model (`gemini-3.5-flash-lite`), temperature, seed, output cap, token logger, per-run token cap and frozen evaluator.
+  - 3 repeats per task, ablation A0.
+  - The official row is the first non-infrastructure attempt, as before.
+- **Rules (unchanged from DEC-056, applied to these tasks)**:
+  - Two-sided paired Wilcoxon tests by task, using the mean over the 3 repeats, α = 0.05. Effect size d_z and a 95% bootstrap CI (10,000 resamples).
+  - H1 higher quality: MAS mean higher and p < 0.05.
+  - H2: MAS programs that run ≥ iCoder-style programs that run.
+  - H3 cheaper: MAS lower on both tokens and LLM calls per task, each p < 0.05.
+  - H4: higher quality per 1k tokens, p < 0.05.
+  - H5 not worse: the lower end of the CI of the mean quality difference > -0.05.
+- **Verdict wording (fixed now)**:
+  - "MAS beats the iCoder-style baseline on held-out tasks" only if H1 and H3 hold.
+  - "MAS matches it at lower cost" if H5 and H3 hold.
+  - Otherwise report the results as they are.
+  - Never write "MAS beats iCoder".
+  - These held-out results are reported separately from the v3 results and never pooled with them.
+- **What this test can and cannot show**:
+  - It compares MAS v4 with the iCoder-style baseline on unseen tasks.
+  - It does not, by itself, prove that the v4 changes caused any difference. That would need MAS with both switches off on the same tasks, an optional later step that is not part of this pre-registration.
+- These rules are not changed after results exist. Any change gets a new DEC entry that says so.

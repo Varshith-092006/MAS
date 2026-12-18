@@ -14,7 +14,7 @@ import {
   Award,
 } from 'lucide-react';
 
-const SYSTEM_NAMES = { mas: 'MAS', chatdev: 'ChatDev', single: 'Single agent' };
+const SYSTEM_NAMES = { mas: 'MAS', chatdev: 'ChatDev', single: 'Single agent', icoder: 'iCoder-style' };
 const STATUS_NAMES = {
   COMPLETED: 'Finished',
   RUNNING: 'Running',
@@ -226,6 +226,7 @@ export default function RunsTable({ runs, onSelectRun }) {
               <option value="mas">MAS</option>
               <option value="chatdev">ChatDev</option>
               <option value="single">Single agent</option>
+              <option value="icoder">iCoder-style (our reimpl.)</option>
             </select>
           </div>
 

@@ -10,6 +10,22 @@ from mas.core.state import MASState
 from mas.core.events import event_logger
 
 
+def feature_checklist_enabled() -> bool:
+    """quality_improvements.feature_checklist in config.yaml (DEC-061); on by default."""
+    try:
+        from mas.core.config import get_config
+        return bool(get_config().get("quality_improvements", {}).get("feature_checklist", True))
+    except Exception:
+        return True
+
+
+# DEC-061: generic instruction (no task-specific words); the code names are checked in the code later.
+FEATURE_STEP = (
+    "5. List the user-visible features the requirement asks for (3 to 8) in 'features'. Each feature is "
+    "{\"name\": short description, \"code_name\": snake_case function name of 2 to 4 words that will implement it}.\n"
+)
+
+
 class ManagerAgent(BaseAgent):
     """Initializes the task, coordinates complexity routing, and emits TaskPlan."""
 
@@ -35,6 +51,8 @@ class ManagerAgent(BaseAgent):
         state["complexity_score"] = score
         state["router_features"] = features
 
+        checklist = feature_checklist_enabled()
+
         def produce_plan(feedback=None):
             # Manager normalizes requirement into TaskPlan
             # For deterministic / fake LLM, produce plan directly or call llm
@@ -48,7 +66,10 @@ class ManagerAgent(BaseAgent):
                         "2. Identify ambiguities or missing constraints explicitly in 'ambiguities' rather than inventing unstated requirements.\n"
                         "3. Specify all required source files (must include main.py or app.py as the primary entry point).\n"
                         "4. For command-line tools or solvers, explicitly include acceptance criteria requiring '--help' and zero-argument runs to exit cleanly with exit code 0.\n"
-                        "5. Return a valid TaskPlan JSON with keys: id, task_id, name, description, complexity, files, sprint_goals, acceptance_criteria, ambiguities. Keep descriptions and acceptance criteria clear, direct, and concise to ensure the complete JSON object finishes without truncation."
+                        + (FEATURE_STEP if checklist else "")
+                        + f"{6 if checklist else 5}. Return a valid TaskPlan JSON with keys: id, task_id, name, description, complexity, files, sprint_goals, acceptance_criteria, "
+                        + ("features, " if checklist else "")
+                        + "ambiguities. Keep descriptions and acceptance criteria clear, direct, and concise to ensure the complete JSON object finishes without truncation."
                     ),
                 },
                 {"role": "user", "content": f"Requirement: {raw_req}\nDetermined Complexity: {label} (Score: {score})\nFeedback: {feedback or 'None'}"},
@@ -85,6 +106,8 @@ class ManagerAgent(BaseAgent):
                     ]
                 if "ambiguities" not in data:
                     data["ambiguities"] = []
+                if not checklist:
+                    data["features"] = []
                 return data
 
             # Return error payload to trigger produce_valid_artifact retry mechanism

@@ -281,6 +281,28 @@ def list_runs(
         }
 
 
+OFFICIAL_FIELDS = ("run_id", "task_id", "task_name", "system", "model", "repeat_no", "ablation", "quality",
+                   "completeness", "executability", "consistency", "tokens", "llm_calls", "wall_clock_seconds",
+                   "status", "failure_classification")
+
+
+@router.get("/benchmark/official")
+def official_benchmark_runs(series: str = "v3"):
+    """Official benchmark rows from eval/benchmark_manifest.json (the same data as results.csv and the paper)."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                        "eval", "benchmark_manifest.json")
+    if not os.path.exists(path):
+        return {"series": series, "runs": []}
+    with open(path, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    rows = [
+        {k: r.get(k) for k in OFFICIAL_FIELDS}
+        for r in manifest.get("runs", [])
+        if r.get("official") and r.get("series") == series
+    ]
+    return {"series": series, "runs": rows}
+
+
 @router.get("/runs/{run_id}")
 def get_run(run_id: str):
     """Returns run metadata, current status, and full execution provenance."""

@@ -44,18 +44,30 @@ export default function App() {
   const [runs, setRuns] = useState([]);
   const [summary, setSummary] = useState(null);
   const [analyticsData, setAnalyticsData] = useState(null);
+  const [officialRuns, setOfficialRuns] = useState([]);
 
   const fetchData = useCallback(async () => {
     try {
-      const [resRuns, resAnalytics] = await Promise.all([
-        fetch('/api/runs?limit=200').then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/analytics/summary').then((r) => (r.ok ? r.json() : null)),
+      const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
+      const [resRuns, resAnalytics, resOfficial] = await Promise.all([
+        getJson('/api/runs?limit=200'),
+        getJson('/api/analytics/summary'),
+        getJson('/api/benchmark/official'),
       ]);
+      if (resOfficial) setOfficialRuns(resOfficial.runs || []);
+      if (resAnalytics) setAnalyticsData(resAnalytics);
       if (resRuns) {
-        setRuns(resRuns.runs || []);
+        // The API returns at most 200 runs per page; load the remaining pages so every run is shown.
+        let all = resRuns.runs || [];
+        const total = resRuns.total_count || all.length;
+        for (let offset = all.length; offset < total; offset += 200) {
+          const page = await getJson(`/api/runs?limit=200&offset=${offset}`);
+          if (!page || !(page.runs || []).length) break;
+          all = all.concat(page.runs);
+        }
+        setRuns(all);
         setSummary(resRuns.summary || null);
       }
-      if (resAnalytics) setAnalyticsData(resAnalytics);
     } catch (err) {
       console.error('Error fetching data:', err);
     }
@@ -110,8 +122,8 @@ export default function App() {
         {page === 'generate' && <SingleTaskRun onRunCreated={handleRunCreated} />}
         {page === 'benchmark' && <BatchBenchmark onNavigate={navigate} />}
         {page === 'runs' && <RunsTable runs={runs} onSelectRun={openRun} />}
-        {page === 'charts' && <AnalyticsDashboard runs={runs} analyticsData={analyticsData} />}
-        {page === 'compare' && <ComparisonsAndStats runs={runs} />}
+        {page === 'charts' && <AnalyticsDashboard runs={officialRuns} analyticsData={analyticsData} />}
+        {page === 'compare' && <ComparisonsAndStats runs={officialRuns} />}
         {page === 'paper' && <ICoderReference analyticsData={analyticsData} />}
         {page === 'run' && (
           <RunVisualizer runId={runId || lastRunId} onRunIdChange={(id) => navigate('run', id)} />

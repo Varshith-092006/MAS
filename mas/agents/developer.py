@@ -94,6 +94,39 @@ GENERATION_RULES = "".join(
 )
 
 
+def format_repair_enabled() -> bool:
+    """quality_improvements.format_repair in config.yaml (DEC-061); on by default."""
+    try:
+        from mas.core.config import get_config
+        return bool(get_config().get("quality_improvements", {}).get("format_repair", True))
+    except Exception:
+        return True
+
+
+_CODE_START = re.compile(r"^(?:#!|import |from |def |class |@|if __name__)", re.MULTILINE)
+
+
+def salvage_plain_python(text: Optional[str]) -> Optional[str]:
+    """Returns the answer as a program when it is plain Python without file markers (DEC-061).
+
+    Leading prose is dropped up to the first line that starts Python code. The rest must parse
+    as Python and define at least one function or class, so a stray sentence is never saved.
+    """
+    if not text or "=== FILE:" in text or "```" in text:
+        return None
+    m = _CODE_START.search(text)
+    if not m:
+        return None
+    code = text[m.start():].strip()
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
+    if not any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) for n in ast.walk(tree)):
+        return None
+    return code
+
+
 MAX_DIAGRAM_CHARS = 2000
 MAX_CONTEXT_CODE_CHARS = 24000  # about 6k input tokens; input is cheap, requests are not
 
@@ -287,6 +320,11 @@ class DeveloperAgent(BaseAgent):
                 prompt_sections.append(code_section)
             if acceptance_criteria:
                 prompt_sections.append("Acceptance Criteria:\n" + "\n".join(f"- {ac}" for ac in acceptance_criteria) + "\n")
+            # DEC-061: the Manager's feature checklist (empty unless enabled), checked later in the code.
+            from mas.analysis.feature_coverage import features_prompt
+            checklist_section = features_prompt(plan.get("features") or [])
+            if checklist_section:
+                prompt_sections.append(checklist_section)
             if review_feedback:
                 prompt_sections.append("Review Findings to Fix:\n" + "\n".join(f"- {f}" for f in review_feedback) + "\n")
             if test_feedback:
@@ -332,14 +370,28 @@ class DeveloperAgent(BaseAgent):
             ]
 
             target_model = state.get("model") or getattr(self.llm, "default_model", None)
-            res = self.llm.generate(
-                messages=messages,
-                model=target_model,
-                response_schema=CodePatch,
-                run_id=run_id,
-                agent_name="developer",
-                max_tokens=max_output_tokens(),
-            )
+
+            def call_model():
+                return self.llm.generate(
+                    messages=messages,
+                    model=target_model,
+                    response_schema=CodePatch,
+                    run_id=run_id,
+                    agent_name="developer",
+                    max_tokens=max_output_tokens(),
+                )
+
+            res = call_model()
+            # Format repair (DEC-061): an empty answer (0 output tokens) is a provider hiccup, not a
+            # format error, so it is re-requested once at once instead of using up a validation retry.
+            if format_repair_enabled() and not (res.text or "").strip() and not res.parsed_json:
+                event_logger.emit(
+                    run_id=run_id,
+                    agent="developer",
+                    event="empty_response_retry",
+                    summary="Developer returned an empty answer; requesting it once more",
+                )
+                res = call_model()
 
             # 1. First priority: Delimiter blocks format
             block_data = parse_delimiter_blocks(res.text)
@@ -395,6 +447,16 @@ class DeveloperAgent(BaseAgent):
                     }
                 except SyntaxError:
                     pass
+
+            # 5. Format repair (DEC-061): plain Python without markers or fences becomes main.py.
+            raw_code = salvage_plain_python(res.text) if format_repair_enabled() else None
+            if raw_code and (iteration == 1 or not state.get("context_files")):
+                return {
+                    "files": ["main.py"],
+                    "file_contents": {"main.py": raw_code},
+                    "summary": "Recovered plain Python answer without file markers as main.py",
+                    "tests_expected": ["Execute main.py entry point and verify outputs"],
+                }
 
             return {
                 "error": "Developer LLM output could not be parsed as CodePatch. Return files using delimiter blocks: === FILE: <filename> === ... === END FILE ==="

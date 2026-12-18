@@ -27,6 +27,7 @@ class MASState(TypedDict, total=False):
     mas_pytest_report: Dict[str, Any]
     quality_report: Dict[str, Any]
     review_report: Dict[str, Any]
+    feature_coverage: Dict[str, Any]  # DEC-061: feature checklist result (total, implemented, coverage, findings)
     iteration: int
     previous_adaptive_score: float
     marginal_gain: float

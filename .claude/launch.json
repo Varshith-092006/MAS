@@ -4,14 +4,52 @@
     {
       "name": "mas-api",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "uvicorn", "mas.api.main:app", "--port", "8000"],
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "mas.api.main:app",
+        "--port",
+        "8000"
+      ],
       "port": 8000
     },
     {
       "name": "mas-frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "mas-api-8001",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "mas.api.main:app",
+        "--port",
+        "8001"
+      ],
+      "port": 8001,
+      "autoPort": false
+    },
+    {
+      "name": "mas-frontend-8001",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
+      "port": 3000,
+      "env": {
+        "MAS_API_PORT": "8001"
+      }
     }
   ]
 }

@@ -159,6 +159,42 @@ def verdict_table(s, rows, y=1.3, size=10.5):
           [list(r) for r in rows], size=size, row_h=0.4)
 
 
+# ------------------------------------------------------------------ code slides (real excerpts, 4 per slide)
+_CODE = {}
+
+
+def code_images():
+    """Renders the code excerpts once per build (into a temp folder, not the repo)."""
+    if not _CODE:
+        from code_images import build_all
+        _CODE.update(build_all(os.path.join(tempfile.gettempdir(), "mas_decks", "code")))
+    return _CODE
+
+
+def code_slide(title, keys, kicker="Code"):
+    """2 × 2 grid of code images; each keeps its aspect ratio and is as wide as its cell allows."""
+    from PIL import Image
+    imgs = code_images()
+    s = slide(kicker, title, "Real excerpts from the repository, with file names and line numbers. " +
+              "; ".join(imgs[k][1] for k in keys))
+    gap, cell_w, cell_h, y0 = 0.1, (CW - 0.1) / 2, 1.9, 1.2
+    for i, k in enumerate(keys):
+        png = imgs[k][0]
+        with Image.open(png) as im:
+            ratio = im.size[1] / im.size[0]
+        w = min(cell_w, cell_h / ratio)
+        x = X0 + (i % 2) * (cell_w + gap) + (cell_w - w) / 2
+        y = y0 + (i // 2) * (cell_h + gap)
+        s.shapes.add_picture(png, Inches(x), Inches(y), Inches(w), Inches(w * ratio))
+    return s
+
+
+PIPELINE_CODE = ("Inside MAS: Key Code", ["router", "parse", "checks", "stop_rule"])
+METRICS_CODE = ("How Each Run Is Scored: Evaluator Code", ["completeness", "executability", "consistency", "quality"])
+IMPROVE_CODE = ("The Two Improvements in Code", ["feature_step", "feature_check", "empty_retry", "salvage"])
+FAIR_CODE = ("How the Held-Out Test Is Kept Fair: Code", ["heldout_select", "rules", "official", "stats"])
+
+
 # ------------------------------------------------------------------ shared new slides
 def s_main_results(note=""):
     s = slide("Results", "Main Results: 20 Tasks × 3 Repeats × 3 Systems",
@@ -428,7 +464,9 @@ def review3():
              ["Repeats 2 and 3: 180 runs, so results are not luck", "Ablation study: 40 runs, 4 variants",
               "iCoder-style baseline: 60 runs, rules fixed first", "Live demo of the finished app"])
     reuse(ns, "13 Proposed system flow")
+    code_slide(*PIPELINE_CODE)
     reuse(ns, "NEW EVAL_SETUP")
+    code_slide(*METRICS_CODE)
     s = slide("Experiments", "What We Ran Since Review 2", "All runs: model gemini-3.5-flash-lite, free tier, 450 requests per day, series v3.")
     stat_tiles(s, [("180", "main runs: 20 tasks × 3 systems × 3 repeats"), ("40", "ablation runs: 10 tasks × 4 variants"),
                    ("60", "iCoder-style runs: 20 tasks × 3 repeats"), ("280", "official runs in total")], h=1.4, dark=(3,))
@@ -472,7 +510,9 @@ def review4():
          "Similar quality to iCoder-style (p = 0.93) with 43% fewer tokens and 54% fewer calls",
          "Open: does this hold on tasks the system was never developed on?"]), size=11, anchor="t")
     s_checklist()
+    code_slide(*IMPROVE_CODE)
     s_heldout_design()
+    code_slide(*FAIR_CODE)
     s_heldout_results()
     s_both_tests()
     s_testing()
@@ -501,11 +541,14 @@ def final():
     reuse(ns, "13 Proposed system flow")
     reuse(ns, "14 Roles")
     reuse(ns, "17 Architecture")
+    code_slide(*PIPELINE_CODE)
     reuse(ns, "NEW TECH")
     reuse(ns, "NEW HALLUC", [("MAS programs ran in 20 of 20 tasks, ChatDev's in 2 of 20.   ",
                               "MAS programs ran in 59 of 60 runs, ChatDev's in 11 of 60.   ")])
     reuse(ns, "NEW EVAL_SETUP")
+    code_slide(*METRICS_CODE)
     reuse(ns, "NEW WORKED")
+    code_slide(*IMPROVE_CODE)
     s_status()
     s_demo()
     s = slide("Journey", "How the Project Progressed")
@@ -519,6 +562,7 @@ def final():
     s_ablation()
     s_h2h()
     s_heldout_results()
+    code_slide(*FAIR_CODE)
     s_cost()
     s_published()
     s_limits()

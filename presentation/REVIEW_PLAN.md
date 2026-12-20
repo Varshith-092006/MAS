@@ -18,11 +18,12 @@ Each review shows progress on the previous one; the final deck ends with the res
 
 | Review | Deck | Slides | Focus |
 |---|---|---|---|
-| Review 3 (08-01-2027) | `presentation/MAS_Review3_Results.pptx` | 14 | 3 repeats, paired tests, cost, ablations, iCoder-style head-to-head, demo |
-| Review 4 (05-02-2027) | `presentation/MAS_Review4_Paper_Validation.pptx` | 11 | Feature checklist, held-out test on 20 new tasks, testing, limitations, paper |
-| Internal (28-04-2027) | `presentation/MAS_Final_Presentation.pptx` | 30 | Complete project, all results, ending on the final result |
+| Review 3 (08-01-2027) | `presentation/MAS_Review3_Results.pptx` | 16 | 3 repeats, paired tests, cost, ablations, iCoder-style head-to-head, demo |
+| Review 4 (05-02-2027) | `presentation/MAS_Review4_Paper_Validation.pptx` | 13 | Feature checklist, held-out test on 20 new tasks, testing, limitations, paper |
+| Internal (28-04-2027) | `presentation/MAS_Final_Presentation.pptx` | 34 | Complete project, all results, ending on the final result |
 
-Rebuild all three: `python presentation/deck_tools/build_review_decks.py`. The paper (`python paper/build_paper.py`) now
+Every deck has 2×2 code slides (Review 3: 2, Review 4: 2, final: 4) with real excerpts and line numbers, rendered by
+`presentation/deck_tools/code_images.py` from the current code. Rebuild all three: `python presentation/deck_tools/build_review_decks.py`. The paper (`python paper/build_paper.py`) now
 includes the held-out replication (Table "Held-out replication"). The project report (26-04-2027) is left until the
 college template is available; the chapter sources are listed below.
 

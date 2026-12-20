@@ -81,6 +81,12 @@ def fmt_p(p):
     return "< 0.0001" if p < 0.0001 else f"{p:.4f}" if p < 0.01 else f"{p:.2f}"
 
 
+def pval(p):
+    """'p = 0.03' or 'p < 0.0001' (never 'p = < 0.0001')."""
+    v = fmt_p(p)
+    return f"p {v}" if v.startswith("<") else f"p = {v}"
+
+
 summary = {}
 for s, name in SYSTEMS:
     rs = main_rows[s]
@@ -240,7 +246,7 @@ ABSTRACT = (
     f"Quality metrics of iCoder. MAS reaches a mean quality of {mas['quality']:.3f} versus {cd['quality']:.3f} for ChatDev "
     f"(higher on {pairs['chatdev']['wins']} of 20 tasks, Wilcoxon p {('= ' + fmt_p(pairs['chatdev']['p'])) if pairs['chatdev']['p'] >= 0.0001 else fmt_p(pairs['chatdev']['p'])}) "
     f"while using {tok_saving * 100:.0f}% fewer tokens, and {mas['quality']:.3f} versus {sg['quality']:.3f} for the single agent "
-    f"(p = {fmt_p(pairs['single']['p'])}). The gains come almost entirely from executability: "
+    f"({pval(pairs['single']['p'])}). The gains come almost entirely from executability: "
     f"{mas['exec_runs']} of {mas['n']} MAS projects run, against {cd['exec_runs']} of {cd['n']} for ChatDev."
 )
 KEYWORDS = "multi-agent systems, large language models, code generation, software engineering automation, verification, ChatDev, iCoder"
@@ -342,7 +348,7 @@ P(f"Table [ref:tab:pairs] gives the paired tests. MAS scores higher than ChatDev
   f"d_z = {pairs['chatdev']['dz']:.2f}), a large and significant effect. Against the single agent MAS is higher on {pairs['single']['wins']} "
   f"of 20 tasks with a mean gain of {pairs['single']['diff']:+.3f}; this difference is "
   + ("statistically significant" if sig_single else "not statistically significant")
-  + f" (p = {fmt_p(pairs['single']['p'])}, d_z = {pairs['single']['dz']:.2f}). "
+  + f" ({pval(pairs['single']['p'])}, d_z = {pairs['single']['dz']:.2f}). "
   f"MAS uses {tok_saving * 100:.0f}% fewer tokens and {call_saving * 100:.0f}% fewer LLM calls than ChatDev.")
 cat_table = {"caption": "Mean quality by SRDD category", "label": "tab:cat", "wide": False,
              "head": ["Category", "MAS", "Single", "ChatDev"],
@@ -397,11 +403,11 @@ if IC_REPS:
         "label": "tab:h2h", "wide": True,
         "head": ["Rule", "Measure", "MAS", "iCoder-style", "Test", "Verdict"],
         "rows": [
-            ["H1 higher quality", "Quality", f"{st.mean(mq):.3f}", f"{st.mean(iq):.3f}", f"p = {fmt_p(p1)}, d_z = {dz(mq, iq):.2f}", yn(H["H1"])],
+            ["H1 higher quality", "Quality", f"{st.mean(mq):.3f}", f"{st.mean(iq):.3f}", f"{pval(p1)}, d_z = {dz(mq, iq):.2f}", yn(H["H1"])],
             ["H2 programs run", "Executability", f"{m_run}/{n_runs}", f"{i_run}/{n_runs}", "count", yn(H["H2"])],
             ["H3 cheaper", "Tokens / calls per task", f"{st.mean(mt):,.0f} / {st.mean(mc):.1f}", f"{st.mean(it_):,.0f} / {st.mean(ic_):.1f}",
-             f"p = {fmt_p(p3a)} / {fmt_p(p3b)}", yn(H["H3"])],
-            ["H4 better value", "Quality per 1k tokens", f"{st.mean(mv):.4f}", f"{st.mean(iv):.4f}", f"p = {fmt_p(p4)}", yn(H["H4"])],
+             f"{pval(p3a)} / {pval(p3b)}", yn(H["H3"])],
+            ["H4 better value", "Quality per 1k tokens", f"{st.mean(mv):.4f}", f"{st.mean(iv):.4f}", f"{pval(p4)}", yn(H["H4"])],
             ["H5 not worse", "Quality difference", f"{st.mean(diff):+.3f}", "", f"95% CI [{lo:+.3f}, {hi:+.3f}]", yn(H["H5"])],
         ]}))
     if H["H1"] and H["H3"]:
@@ -429,7 +435,7 @@ if IC_REPS:
        "did not translate into higher quality."))
     IC_SENT = (f"Against our reimplementation of iCoder's workflow under the same conditions, MAS reaches "
                + ("similar" if q_same else "different") +
-               f" quality ({st.mean(mq):.3f} vs {st.mean(iq):.3f}, p = {fmt_p(p1)}) with {tok_cut * 100:.0f}% fewer tokens and "
+               f" quality ({st.mean(mq):.3f} vs {st.mean(iq):.3f}, {pval(p1)}) with {tok_cut * 100:.0f}% fewer tokens and "
                f"{call_cut * 100:.0f}% fewer LLM calls" +
                ("." if verdict.startswith("MAS") else "; by the decision rules we fixed in advance this is neither a win nor a "
                 "demonstrated equivalence."))
@@ -456,11 +462,11 @@ if _ho.get("status") == "COMPLETE":
         "label": "tab:heldout", "wide": True,
         "head": ["Rule", "Measure", "MAS", "iCoder-style", "Test", "Verdict"],
         "rows": [
-            ["H1 higher quality", "Quality", f"{hq['mas']:.3f}", f"{hq['icoder']:.3f}", f"p = {fmt_p(_ho['quality_p'])}, d_z = {_ho['quality_dz']:.2f}", yn2(hr["H1"])],
+            ["H1 higher quality", "Quality", f"{hq['mas']:.3f}", f"{hq['icoder']:.3f}", f"{pval(_ho['quality_p'])}, d_z = {_ho['quality_dz']:.2f}", yn2(hr["H1"])],
             ["H2 programs run", "Executability", f"{_ho['runs_executable']['mas']}/{_ho['runs_total']}", f"{_ho['runs_executable']['icoder']}/{_ho['runs_total']}", "count", yn2(hr["H2"])],
             ["H3 cheaper", "Tokens / calls per task", f"{ht['mas']:,.0f} / {hc['mas']:.1f}", f"{ht['icoder']:,.0f} / {hc['icoder']:.1f}",
-             f"p = {fmt_p(_ho['tokens_p'])} / {fmt_p(_ho['llm_calls_p'])}", yn2(hr["H3"])],
-            ["H4 better value", "Quality per 1k tokens", f"{hv['mas']:.4f}", f"{hv['icoder']:.4f}", f"p = {fmt_p(_ho['quality_per_1k_p'])}", yn2(hr["H4"])],
+             f"{pval(_ho['tokens_p'])} / {pval(_ho['llm_calls_p'])}", yn2(hr["H3"])],
+            ["H4 better value", "Quality per 1k tokens", f"{hv['mas']:.4f}", f"{hv['icoder']:.4f}", f"{pval(_ho['quality_per_1k_p'])}", yn2(hr["H4"])],
             ["H5 not worse", "Quality difference", f"{hq['mas'] - hq['icoder']:+.3f}", "", f"95% CI [{hlo:+.3f}, {hhi:+.3f}]", yn2(hr["H5"])],
         ]}))
     h_tok_cut = 1 - ht["mas"] / ht["icoder"]
@@ -470,7 +476,7 @@ if _ho.get("status") == "COMPLETE":
       "or unformatted Developer answers), then selected 20 new SRDD tasks with the same procedure and a different fixed seed, excluding every "
       "earlier task. The tasks, the systems and the decision rules were recorded before any run. Table [ref:tab:heldout] gives the result: "
       f"every program of both systems ran, quality was again statistically indistinguishable ({hq['mas']:.3f} vs {hq['icoder']:.3f}, "
-      f"p = {fmt_p(_ho['quality_p'])}; each system higher on {_ho['task_wins_losses'][0]} and {_ho['task_wins_losses'][1]} tasks), and MAS used "
+      f"{pval(_ho['quality_p'])}; each system higher on {_ho['task_wins_losses'][0]} and {_ho['task_wins_losses'][1]} tasks), and MAS used "
       f"{h_tok_cut * 100:.0f}% fewer tokens and {h_call_cut * 100:.0f}% fewer LLM calls. Again neither pre-registered verdict holds, because the lower "
       f"end of the confidence interval ({hlo:+.3f}) is below the -0.05 margin. Because the task sets differ, this replication does not "
       "measure the effect of the two changes themselves, and its rows are not pooled with the main results.")

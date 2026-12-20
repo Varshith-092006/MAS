@@ -32,7 +32,7 @@ MAS is a cost-aware multi-agent software engineering research platform designed 
 │   ├── audit_scores.py     # Historical audit and score validation tool
 │   └── list_models.py      # Available model inspection tool
 ├── tests/                  # 269 comprehensive unit and integration tests (100% offline, $0 spend)
-├── archive/                # Archived legacy pilot logs, exploratory reports, and one-off scratch scripts
+├── archive/                # Database and results backups from earlier runs (old reports removed; see git history)
 ├── results.csv             # Official benchmark runs and evaluation metrics
 ├── RUN_FINAL.md            # Step-by-step benchmark operator run guide
 ├── DECISIONS.md            # Complete architecture and research decision log (DEC-001 through DEC-039)

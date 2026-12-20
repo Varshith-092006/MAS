@@ -1127,3 +1127,59 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
 - **Series**: `benchmark.series` is now `"v4"`, so new runs never mix with the frozen v3 results. The paper and the app read v3 explicitly. `scripts/run_december_experiments.py` refuses to start unless the series is v3, and `test_current_series_from_config` now expects v4 (a deliberate change).
 - **Tests**: `tests/test_dec061_feature_checklist.py` (17 offline tests).
 - **Not done**: no live run has used these changes. Measuring them needs the maintainer's go-ahead and new held-out tasks.
+
+## DEC-062 (2026-12-18) - Held-out test of MAS v4 against the iCoder-style baseline: tasks and rules fixed before any run
+
+- **Go-ahead**: on 18 Dec 2026 the maintainer asked to "start the live test on 20 new tasks".
+- **Tasks**: `eval/tasks_heldout_v4.json`, 20 tasks with IDs `srddh_*`, selected by `scripts/select_heldout_tasks.py`.
+  - It uses the same method as `scripts/select_tasks.py`: 4 per major category, 40-80-word descriptions, no duplicate names.
+  - The fixed seed is 20261218, and every task in `eval/tasks.json` and `eval/tasks_v2.json` is excluded. Neither system was developed or tuned on these tasks.
+  - SHA-256 `6ba180d1c3f333660a8a1b7b9eb8720bd86a6267778f8d9460be1dfd8acb0594`, recorded in the manifest as `tasks_heldout_v4_sha256`.
+- **Systems**:
+  - MAS at series v4 (feature checklist and format repair on, DEC-061);
+  - the unchanged iCoder-style baseline (DEC-056).
+  - Same model (`gemini-3.5-flash-lite`), temperature, seed, output cap, token logger, per-run token cap and frozen evaluator.
+  - 3 repeats per task, ablation A0.
+  - The official row is the first non-infrastructure attempt, as before.
+- **Rules (unchanged from DEC-056, applied to these tasks)**:
+  - Two-sided paired Wilcoxon tests by task, using the mean over the 3 repeats, α = 0.05. Effect size d_z and a 95% bootstrap CI (10,000 resamples).
+  - H1 higher quality: MAS mean higher and p < 0.05.
+  - H2: MAS programs that run ≥ iCoder-style programs that run.
+  - H3 cheaper: MAS lower on both tokens and LLM calls per task, each p < 0.05.
+  - H4: higher quality per 1k tokens, p < 0.05.
+  - H5 not worse: the lower end of the CI of the mean quality difference > -0.05.
+- **Verdict wording (fixed now)**:
+  - "MAS beats the iCoder-style baseline on held-out tasks" only if H1 and H3 hold.
+  - "MAS matches it at lower cost" if H5 and H3 hold.
+  - Otherwise report the results as they are.
+  - Never write "MAS beats iCoder".
+  - These held-out results are reported separately from the v3 results and never pooled with them.
+- **What this test can and cannot show**:
+  - It compares MAS v4 with the iCoder-style baseline on unseen tasks.
+  - It does not, by itself, prove that the v4 changes caused any difference. That would need MAS with both switches off on the same tasks, an optional later step that is not part of this pre-registration.
+- These rules are not changed after results exist. Any change gets a new DEC entry that says so.
+
+## DEC-063 (2026-12-20) - Held-out v4 test results (rules from DEC-062, unchanged)
+
+- **What ran**: MAS v4 and the iCoder-style baseline on the 20 held-out tasks (`eval/tasks_heldout_v4.json`), 3 repeats each, model `gemini-3.5-flash-lite`, series v4. It ran from 18 to 20 Dec 2026 over 3 quota days, with `scripts/run_heldout_v4.py`.
+  - 120 official runs, 60 per system, with no missing pairs.
+  - Provider 503 errors were absorbed by the existing infrastructure retry; no answer was re-requested for quality.
+- **Analysis**: `scripts/analyze_heldout_v4.py`. It runs the same tests as `paper/build_paper.py` and writes `eval/heldout_v4_results.json`.
+- **Results** (per-task means over the 3 repeats):
+  - **H1, higher quality: not met.** MAS 0.468 vs 0.479, p = 0.52, d_z = -0.09. Each system is higher on 10 tasks.
+  - **H2, programs that run: met.** 60/60 vs 60/60.
+  - **H3, cheaper: met.** Tokens per run 15,357 vs 22,738 (p = 0.0002). LLM calls 4.6 vs 9.9 (p < 0.0001).
+  - **H4, quality per 1k tokens: met.** 0.0362 vs 0.0228 (p < 0.0001).
+  - **H5, not worse: not met.** The 95% CI of the mean quality difference is [-0.060, +0.043], and its lower end is below -0.05.
+  - **Other metrics**: Completeness 1.000 vs 0.999; Consistency 0.468 vs 0.479. Quality again equals Consistency.
+- **Verdict, as pre-registered**: neither pre-registered verdict holds, so the results are reported as they are.
+- **What we can say**:
+  - On unseen tasks, MAS v4 produced programs that all ran and were complete.
+  - MAS used about 32% fewer tokens and about half the LLM calls of the iCoder-style baseline.
+  - The quality difference is small and not significant.
+  - The data are not precise enough to rule out MAS being up to 0.06 lower in quality.
+- **What we cannot say**:
+  - "MAS beats the iCoder-style baseline" or "MAS matches it": H5 failed.
+  - Anything about iCoder itself.
+  - That the feature checklist or format repair changed quality. The v3 and held-out results use different task sets and must not be compared or pooled (DEC-062).
+- These results are reported separately from the v3 results and do not change them.

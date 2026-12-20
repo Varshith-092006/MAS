@@ -1,0 +1,162 @@
+[
+  {
+    "task_id": "srddh_educ_01",
+    "name": "BookConnect",
+    "description": "A software application that allows users to connect and collaborate with other book enthusiasts. Users can create profiles, join or create book clubs, participate in discussions, share book recommendations, and even organize virtual book readings. BookConnect provides a platform for users to connect with like-minded individuals, share their reading experiences, and foster a sense of community in the world of books.",
+    "category": "Education",
+    "subcategory": "Reference_Books",
+    "word_count": 61
+  },
+  {
+    "task_id": "srddh_educ_02",
+    "name": "Language Learning Tracker",
+    "description": "A software application that helps users track their progress in learning a new language. It allows users to set language learning goals, track study time, and keep a record of vocabulary and grammar knowledge. Provides a progress dashboard and reminders.",
+    "category": "Education",
+    "subcategory": "Language",
+    "word_count": 40
+  },
+  {
+    "task_id": "srddh_educ_03",
+    "name": "News Finder",
+    "description": "A software application that allows users to search for and discover news articles based on their interests. It provides a list of relevant articles with brief summaries, allows users to read the full content, save articles, share them on social media, and bookmark favorite sources.",
+    "category": "Education",
+    "subcategory": "News",
+    "word_count": 45
+  },
+  {
+    "task_id": "srddh_educ_04",
+    "name": "eTourGuide",
+    "description": "A software application that provides users with virtual tours of famous libraries and bookstores. Users can explore these spaces through 360-degree photos and videos, learn about the architecture and history of each location, and even access virtual bookshelves containing popular books from those libraries. The app offers an immersive and educational experience for book lovers.",
+    "category": "Education",
+    "subcategory": "Reference_Books",
+    "word_count": 55
+  },
+  {
+    "task_id": "srddh_work_01",
+    "name": "BudgetOptimizerLite Plus",
+    "description": "BudgetOptimizerLite Plus is a simplified budgeting software application that helps individuals effectively track and manage their budgets. It provides users with a user-friendly interface to input their income and expenses and offers basic budgeting features such as goal setting and visual representations of budget breakdowns. Additionally, it includes a savings tracker that allows users to set savings goals and track their progress over time.",
+    "category": "Work",
+    "subcategory": "Budgeting",
+    "word_count": 64
+  },
+  {
+    "task_id": "srddh_work_02",
+    "name": "Finance Expense Tracker",
+    "description": "Finance Expense Tracker is a user-friendly finance software application that helps users track and manage their expenses. Users can input their expenses and categorize them into different categories such as groceries, transportation, entertainment, etc. The application provides visualizations and reports that show users how much they are spending in each category and how it compares to their budget. Additionally, the software offers budgeting tools with reminders to help users stay on track with their financial goals.",
+    "category": "Work",
+    "subcategory": "Finance",
+    "word_count": 76
+  },
+  {
+    "task_id": "srddh_work_03",
+    "name": "Finance Revenue Analyzer",
+    "description": "Finance Revenue Analyzer is a finance software application that helps businesses track and analyze their revenue. Users can input their revenue data and categorize it into different sources such as product sales, services, subscriptions, etc. The application provides visualizations and reports that show users how much revenue they are generating from each source and how it compares to their targets or historical data. It also offers recommendations on how to optimize revenue generation and identify potential growth opportunities.",
+    "category": "Work",
+    "subcategory": "Finance",
+    "word_count": 78
+  },
+  {
+    "task_id": "srddh_work_04",
+    "name": "SavingsTracker",
+    "description": "SavingsTracker is a budgeting software application that helps individuals effectively track and manage their savings goals. It provides an intuitive interface for users to input their income and expenses, categorize them, and set savings targets. The software offers visual representations of savings progress and generates reports to track savings habits. With SavingsTracker, users can make informed financial decisions and stay on track to achieve their savings goals.",
+    "category": "Work",
+    "subcategory": "Budgeting",
+    "word_count": 67
+  },
+  {
+    "task_id": "srddh_life_01",
+    "name": "Healthy Tracker",
+    "description": "HealthyTracker is a software application that helps users track and manage their overall health and well-being. It allows users to input and monitor various aspects of their health, including physical activity, water intake, sleep quality, and mood. The app provides visual representations and progress reports to help users understand their health patterns and make necessary adjustments. HealthyTracker also offers personalized recommendations and reminders to encourage users to maintain healthy habits.",
+    "category": "Life",
+    "subcategory": "Health_Fitness",
+    "word_count": 70
+  },
+  {
+    "task_id": "srddh_life_02",
+    "name": "NoteCloud",
+    "description": "NoteCloud is a notebook software application that allows users to create, organize, and access their digital notebooks across multiple devices using cloud storage. Users can create and manage notebooks, as well as add and edit notes within each notebook. The software automatically syncs the changes made in real-time, ensuring that users can access their updated notes from any device. NoteCloud also provides customizable tags and a powerful search functionality to facilitate efficient organization and retrieval of notes.",
+    "category": "Life",
+    "subcategory": "Notebook",
+    "word_count": 77
+  },
+  {
+    "task_id": "srddh_life_03",
+    "name": "SocialMatchup",
+    "description": "SocialMatchup is a social networking software application that helps individuals connect and collaborate based on their shared skills and interests. Users can create profiles, specify their skills, expertise, and interests, and search for like-minded individuals to collaborate with. The app provides a matching algorithm that suggests potential matches based on compatibility. Users can initiate conversations, share project ideas, and work together towards a common goal.",
+    "category": "Life",
+    "subcategory": "SocialNetwork",
+    "word_count": 65
+  },
+  {
+    "task_id": "srddh_life_04",
+    "name": "Travel Tracker Lite",
+    "description": "A simplified version of the Travel Tracker software that allows travelers to keep track of their past and future travels. Users can input details such as destination, duration, and activities for each trip. The Travel Tracker Lite provides a basic interactive map where users can visualize their travel history. It also includes a calendar feature to plan upcoming trips and set reminders.",
+    "category": "Life",
+    "subcategory": "Travel",
+    "word_count": 62
+  },
+  {
+    "task_id": "srddh_game_01",
+    "name": "Metal Assault",
+    "description": "Metal Assault is a shooter game where players become part of an elite military unit tasked with taking down a corrupt organization. Players must navigate through various levels, engage in intense firefights, and eliminate enemies using a wide range of weapons and explosives. The game features realistic graphics, challenging missions, and a compelling storyline that unfolds through cinematic cutscenes.",
+    "category": "Games",
+    "subcategory": "Shooter_Game",
+    "word_count": 59
+  },
+  {
+    "task_id": "srddh_game_02",
+    "name": "Ninja Assassin",
+    "description": "Ninja Assassin is an action game where players take on the role of a stealthy ninja on a mission to eliminate targets in various environments. Players must carefully navigate through complex levels, using their agility, combat skills, and stealth techniques to silently take down enemies and complete their objectives. The game features immersive graphics, challenging gameplay, and a wide range of weapons and tools for the ninja to utilize.",
+    "category": "Games",
+    "subcategory": "Action_Game",
+    "word_count": 69
+  },
+  {
+    "task_id": "srddh_game_03",
+    "name": "Quest Journal",
+    "description": "A software application that allows role-playing game players to keep track of their quests, including the quest details, objectives, and progress. It provides a user-friendly interface with customizable categories and tags for efficient organization. The application also includes a reminder system to notify users of upcoming deadlines and events related to their quests.",
+    "category": "Games",
+    "subcategory": "Role_Playing_Game",
+    "word_count": 53
+  },
+  {
+    "task_id": "srddh_game_04",
+    "name": "Supercharged Speedway",
+    "description": "Supercharged Speedway is a racing game software that combines high-speed racing with power-ups and unique track features. Players can choose from a variety of vehicles, each with its own special ability, and compete in intense races on thrilling tracks. The main objective is to outmaneuver opponents, collect power-ups, and strategically use them to gain an advantage. The game features immersive graphics, dynamic environments, and responsive controls for an exhilarating racing experience.",
+    "category": "Games",
+    "subcategory": "Racing_Game",
+    "word_count": 71
+  },
+  {
+    "task_id": "srddh_crea_01",
+    "name": "Color Scheme Designer",
+    "description": "Color Scheme Designer is a graphics software application that allows users to create and customize color schemes for their design projects. It provides various tools and features for selecting and combining colors, including color pickers, color wheels, and color palettes. Users can adjust saturation, brightness, and contrast to create harmonious color combinations. The software also offers templates for different color schemes to assist users in creating cohesive designs.",
+    "category": "Creation",
+    "subcategory": "Graphics",
+    "word_count": 68
+  },
+  {
+    "task_id": "srddh_crea_02",
+    "name": "Graphics Editing Assistant",
+    "description": "A software that assists graphic designers in editing and enhancing their designs, providing a range of tools for cropping, resizing, color correction, and applying filters. It supports popular file formats, offers real-time previews, and includes features like layer management and text editing.",
+    "category": "Creation",
+    "subcategory": "Graphics",
+    "word_count": 42
+  },
+  {
+    "task_id": "srddh_crea_03",
+    "name": "Movie Trivia Challenge Battle",
+    "description": "This software is a multiplayer trivia game that allows users to compete against each other in movie-related categories. Players can create private rooms and invite friends to join the game. The software randomly selects a category (such as action, comedy, or sci-fi) and presents multiple-choice questions related to movies in that category. The player with the highest score at the end of the game wins. The software also includes a leaderboard to track the overall rankings.",
+    "category": "Creation",
+    "subcategory": "Entertainment",
+    "word_count": 76
+  },
+  {
+    "task_id": "srddh_crea_04",
+    "name": "VideoHighlighter",
+    "description": "VideoHighlighter is a video software application that automatically generates highlight reels from long videos. It uses advanced algorithms to analyze the video content and identify the most important and engaging moments. Users can simply upload a long video, and VideoHighlighter will automatically extract key highlights and compile them into a shorter, more captivating video reel. The software allows users to customize the duration and number of highlights, as well as add transitions and effects to enhance the overall viewing experience.",
+    "category": "Creation",
+    "subcategory": "Video",
+    "word_count": 80
+  }
+]

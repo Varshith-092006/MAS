@@ -269,7 +269,7 @@ def update_benchmark_manifest(
         if is_production_manifest:
             # DEC-044: the benchmark runs on eval/tasks_v2.json; reading only the old tasks.json
             # mislabelled v2 tasks as "non-canonical test runs" in the summary.
-            for rel in ("eval/tasks.json", "eval/tasks_v2.json"):
+            for rel in ("eval/tasks.json", "eval/tasks_v2.json", "eval/tasks_heldout_v4.json"):  # DEC-062
                 tasks_file = os.path.abspath(rel)
                 if os.path.exists(tasks_file):
                     try:

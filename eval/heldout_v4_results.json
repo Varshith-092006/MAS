@@ -1,0 +1,55 @@
+{
+  "status": "COMPLETE",
+  "tasks": 20,
+  "repeats": 3,
+  "quality": {
+    "mas": 0.46813499999999997,
+    "icoder": 0.4787516666666667
+  },
+  "quality_p": 0.5216732025146484,
+  "quality_dz": -0.08807946613092359,
+  "quality_diff_ci95": [
+    -0.05977225,
+    0.04278295833333331
+  ],
+  "task_wins_losses": [
+    10,
+    10
+  ],
+  "completeness": {
+    "mas": 1.0,
+    "icoder": 0.9993583333333333
+  },
+  "consistency": {
+    "mas": 0.46813499999999997,
+    "icoder": 0.47907
+  },
+  "runs_executable": {
+    "mas": 60,
+    "icoder": 60
+  },
+  "runs_total": 60,
+  "tokens": {
+    "mas": 15356.916666666666,
+    "icoder": 22737.616666666665
+  },
+  "tokens_p": 0.000209808349609375,
+  "llm_calls": {
+    "mas": 4.583333333333333,
+    "icoder": 9.933333333333334
+  },
+  "llm_calls_p": 8.819870204194453e-05,
+  "quality_per_1k": {
+    "mas": 0.036179784009566944,
+    "icoder": 0.02282407639133798
+  },
+  "quality_per_1k_p": 1.33514404296875e-05,
+  "rules": {
+    "H1": false,
+    "H2": true,
+    "H3": true,
+    "H4": true,
+    "H5": false
+  },
+  "verdict": "Neither pre-registered verdict holds; results reported as they are"
+}

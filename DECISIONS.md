@@ -1200,3 +1200,24 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
 - **Wording**: every slide follows the pre-registered verdicts. It says "similar quality (no significant difference)", never "matches" or "beats", for the iCoder-style comparison.
 - **Q&A**: `presentation/review_QA.md` gains Q19 (held-out results) and Q20 (can MAS still beat the iCoder approach).
 - **Not done**: the project report waits for the college template.
+
+## DEC-065 (2026-12-20) - Paper LaTeX output fixed for IEEEtran
+
+The paper compiled on Overleaf had several layout problems; all are fixed in `paper/build_paper.py`.
+
+- `<` printed as "¡"; T1 font encoding added and `<` / `>` set in math mode.
+- The cross-reference `tab:h2h` was not resolved; label names may now contain digits.
+- Authors now use a single IEEE author block with one shared affiliation (no "(Guide)" label).
+- Equation (1) is split over two lines.
+- References use proper quotes.
+- Negative numbers get real minus signs, and ranges get en dashes.
+- `--help` and code names are set in typewriter font.
+- The held-out and ablation tables are placed right after the head-to-head table, so the last page is no longer half empty.
+- The build also writes `paper/MAS_paper_overleaf.zip` (main.tex and its figures) for Overleaf.
+
+No numbers changed.
+- Follow-up (same day): the LaTeX now follows IEEE's official conference template (version 6/27/2024).
+  - Same preamble packages as the template.
+  - One author block per author, as the template asks.
+  - No symbols in the abstract ("p below 0.0001", "percent").
+  - Table I is defined at the start of the Experimental Setup, so the wide tables no longer end up on a page of their own after the references.

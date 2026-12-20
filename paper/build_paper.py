@@ -621,6 +621,9 @@ AFFIL_LINES = [r"\textit{Dept. of Computer Science and Engineering}", r"\textit{
 tex = [r"\documentclass[conference]{IEEEtran}", r"\IEEEoverridecommandlockouts",
        r"\usepackage{cite}", r"\usepackage{amsmath,amssymb,amsfonts}", r"\usepackage{graphicx}", r"\usepackage{textcomp}",
        r"\usepackage{xcolor}", r"\usepackage{booktabs}", r"\graphicspath{{figures/}}",
+       # Clickable citations, table/figure/equation references; hidelinks keeps the IEEE look (no boxes or colours).
+       # hyperref must be loaded last among these packages.
+       r"\usepackage[hidelinks]{hyperref}",
        r"\setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.1}",
        r"\renewcommand{\topfraction}{0.85}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}",
        r"\begin{document}", r"\title{" + tex_escape(TITLE) + "}", r"\author{"]

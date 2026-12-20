@@ -1158,3 +1158,28 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
   - It compares MAS v4 with the iCoder-style baseline on unseen tasks.
   - It does not, by itself, prove that the v4 changes caused any difference. That would need MAS with both switches off on the same tasks, an optional later step that is not part of this pre-registration.
 - These rules are not changed after results exist. Any change gets a new DEC entry that says so.
+
+## DEC-063 (2026-12-20) - Held-out v4 test results (rules from DEC-062, unchanged)
+
+- **What ran**: MAS v4 and the iCoder-style baseline on the 20 held-out tasks (`eval/tasks_heldout_v4.json`), 3 repeats each, model `gemini-3.5-flash-lite`, series v4. It ran from 18 to 20 Dec 2026 over 3 quota days, with `scripts/run_heldout_v4.py`.
+  - 120 official runs, 60 per system, with no missing pairs.
+  - Provider 503 errors were absorbed by the existing infrastructure retry; no answer was re-requested for quality.
+- **Analysis**: `scripts/analyze_heldout_v4.py`. It runs the same tests as `paper/build_paper.py` and writes `eval/heldout_v4_results.json`.
+- **Results** (per-task means over the 3 repeats):
+  - **H1, higher quality: not met.** MAS 0.468 vs 0.479, p = 0.52, d_z = -0.09. Each system is higher on 10 tasks.
+  - **H2, programs that run: met.** 60/60 vs 60/60.
+  - **H3, cheaper: met.** Tokens per run 15,357 vs 22,738 (p = 0.0002). LLM calls 4.6 vs 9.9 (p < 0.0001).
+  - **H4, quality per 1k tokens: met.** 0.0362 vs 0.0228 (p < 0.0001).
+  - **H5, not worse: not met.** The 95% CI of the mean quality difference is [-0.060, +0.043], and its lower end is below -0.05.
+  - **Other metrics**: Completeness 1.000 vs 0.999; Consistency 0.468 vs 0.479. Quality again equals Consistency.
+- **Verdict, as pre-registered**: neither pre-registered verdict holds, so the results are reported as they are.
+- **What we can say**:
+  - On unseen tasks, MAS v4 produced programs that all ran and were complete.
+  - MAS used about 32% fewer tokens and about half the LLM calls of the iCoder-style baseline.
+  - The quality difference is small and not significant.
+  - The data are not precise enough to rule out MAS being up to 0.06 lower in quality.
+- **What we cannot say**:
+  - "MAS beats the iCoder-style baseline" or "MAS matches it": H5 failed.
+  - Anything about iCoder itself.
+  - That the feature checklist or format repair changed quality. The v3 and held-out results use different task sets and must not be compared or pooled (DEC-062).
+- These results are reported separately from the v3 results and do not change them.

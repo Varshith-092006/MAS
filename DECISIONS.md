@@ -1183,3 +1183,20 @@ The maintainer found the web UI hard to understand and asked for plainer names, 
   - Anything about iCoder itself.
   - That the feature checklist or format repair changed quality. The v3 and held-out results use different task sets and must not be compared or pooled (DEC-062).
 - These results are reported separately from the v3 results and do not change them.
+
+## DEC-064 (2026-12-20) - Review decks and the paper's held-out section
+
+- **Paper**: `paper/build_paper.py` adds the section "Replication on held-out tasks".
+  - It reads `eval/heldout_v4_results.json`, and prints NOT RUN if that file is missing.
+  - It also adds one data-driven sentence to the abstract and the conclusion.
+  - The v3 tables are unchanged; the held-out rows are never pooled with them.
+- **Decks**: `presentation/deck_tools/build_review_decks.py` builds three decks:
+  - Review 3 (results, 14 slides);
+  - Review 4 (validation and paper, 11 slides);
+  - the final internal presentation (30 slides, ending on the final result).
+  - They reuse the 2nd-review design and its still-valid slides from `build_deck.py`.
+  - Each deck shows a progress timeline, so every review adds to the previous one.
+  - One reused slide had stale numbers (20/20 and 2/20 from one repeat); they are replaced with the 3-repeat counts (59/60 and 11/60).
+- **Wording**: every slide follows the pre-registered verdicts. It says "similar quality (no significant difference)", never "matches" or "beats", for the iCoder-style comparison.
+- **Q&A**: `presentation/review_QA.md` gains Q19 (held-out results) and Q20 (can MAS still beat the iCoder approach).
+- **Not done**: the project report waits for the college template.

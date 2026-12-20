@@ -441,6 +441,44 @@ else:
     P("Because iCoder's code is not public, we reimplemented its workflow from the paper and fixed the decision rules "
       "(Table [ref:tab:h2h]) before running it. Its runs had not been made when this version was generated.")
 
+# ---- held-out replication (DEC-062 rules fixed before the runs; DEC-063 results; never pooled with the v3 rows above)
+HO_SENT = ""
+_ho_path = os.path.join(ROOT, "eval", "heldout_v4_results.json")
+_ho = json.load(open(_ho_path, encoding="utf-8")) if os.path.exists(_ho_path) else {"status": "NOT RUN"}
+B.append(("h2", "Replication on held-out tasks"))
+if _ho.get("status") == "COMPLETE":
+    yn2 = lambda b: "Met" if b else "Not met"  # noqa: E731
+    hq, ht, hc, hv = _ho["quality"], _ho["tokens"], _ho["llm_calls"], _ho["quality_per_1k"]
+    hlo, hhi = _ho["quality_diff_ci95"]
+    hr = _ho["rules"]
+    B.append(("table", {
+        "caption": "Held-out replication: MAS (with feature checklist) vs iCoder-style baseline, 20 new tasks, 3 repeats",
+        "label": "tab:heldout", "wide": True,
+        "head": ["Rule", "Measure", "MAS", "iCoder-style", "Test", "Verdict"],
+        "rows": [
+            ["H1 higher quality", "Quality", f"{hq['mas']:.3f}", f"{hq['icoder']:.3f}", f"p = {fmt_p(_ho['quality_p'])}, d_z = {_ho['quality_dz']:.2f}", yn2(hr["H1"])],
+            ["H2 programs run", "Executability", f"{_ho['runs_executable']['mas']}/{_ho['runs_total']}", f"{_ho['runs_executable']['icoder']}/{_ho['runs_total']}", "count", yn2(hr["H2"])],
+            ["H3 cheaper", "Tokens / calls per task", f"{ht['mas']:,.0f} / {hc['mas']:.1f}", f"{ht['icoder']:,.0f} / {hc['icoder']:.1f}",
+             f"p = {fmt_p(_ho['tokens_p'])} / {fmt_p(_ho['llm_calls_p'])}", yn2(hr["H3"])],
+            ["H4 better value", "Quality per 1k tokens", f"{hv['mas']:.4f}", f"{hv['icoder']:.4f}", f"p = {fmt_p(_ho['quality_per_1k_p'])}", yn2(hr["H4"])],
+            ["H5 not worse", "Quality difference", f"{hq['mas'] - hq['icoder']:+.3f}", "", f"95% CI [{hlo:+.3f}, {hhi:+.3f}]", yn2(hr["H5"])],
+        ]}))
+    h_tok_cut = 1 - ht["mas"] / ht["icoder"]
+    h_call_cut = 1 - hc["mas"] / hc["icoder"]
+    P("To check that the head-to-head result is not specific to the tasks used during development, we added two changes to MAS "
+      "(a feature checklist produced by the Manager in its existing call and verified on the syntax tree, and a one-shot repair of empty "
+      "or unformatted Developer answers), then selected 20 new SRDD tasks with the same procedure and a different fixed seed, excluding every "
+      "earlier task. The tasks, the systems and the decision rules were recorded before any run. Table [ref:tab:heldout] gives the result: "
+      f"every program of both systems ran, quality was again statistically indistinguishable ({hq['mas']:.3f} vs {hq['icoder']:.3f}, "
+      f"p = {fmt_p(_ho['quality_p'])}; each system higher on {_ho['task_wins_losses'][0]} and {_ho['task_wins_losses'][1]} tasks), and MAS used "
+      f"{h_tok_cut * 100:.0f}% fewer tokens and {h_call_cut * 100:.0f}% fewer LLM calls. Again neither pre-registered verdict holds, because the lower "
+      f"end of the confidence interval ({hlo:+.3f}) is below the -0.05 margin. Because the task sets differ, this replication does not "
+      "measure the effect of the two changes themselves, and its rows are not pooled with the main results.")
+    HO_SENT = (f"On 20 held-out tasks the pattern repeats: similar quality ({hq['mas']:.3f} vs {hq['icoder']:.3f}) with "
+               f"{h_tok_cut * 100:.0f}% fewer tokens and every program running.")
+else:
+    P("The held-out replication had not been run when this version was generated (NOT RUN).")
+
 B.append(("h2", "Ablation study"))
 if ABL_DONE:
     abl_table = {"caption": "Ablations on the first 10 tasks (MAS, repeat 1)", "label": "tab:abl", "wide": True,
@@ -477,11 +515,13 @@ B.append(("h", "Conclusion"))
 P(f"MAS shows that, with a small free-tier model, moving verification and control out of the LLM and into deterministic code makes "
   f"multi-agent code generation both more reliable and cheaper: {mas['exec_runs']} of {mas['n']} MAS projects ran and quality rose from "
   f"{cd['quality']:.3f} (ChatDev) to {mas['quality']:.3f}, with {tok_saving * 100:.0f}% fewer tokens. "
-  + (IC_SENT + " " if IC_SENT else "") +
+  + (IC_SENT + " " if IC_SENT else "") + (HO_SENT + " " if HO_SENT else "") +
   "Future work includes feature-level tests "
   "generated from the acceptance criteria, more tasks and larger models, and iCoder-style multi-Sprint development for larger systems.")
 if IC_SENT:
     ABSTRACT += " " + IC_SENT
+if HO_SENT:
+    ABSTRACT += " " + HO_SENT
 
 REFS = [
     "C. Qian et al., \"ChatDev: Communicative agents for software development,\" in Proc. ACL, 2024.",

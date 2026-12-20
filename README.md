@@ -4,6 +4,98 @@ MAS is a cost-aware multi-agent software engineering research platform designed 
 
 ---
 
+## 0. Setting Up on a New Laptop (from scratch)
+
+Everything below is for Windows with PowerShell. The finished results, paper and decks are already in the repository,
+so you do **not** need to rerun the benchmark (it takes several days of free-tier quota).
+
+**1. Install these first**
+
+| Tool | Version | Used for |
+|---|---|---|
+| Git | any | getting the code |
+| Python | 3.11 (tested on 3.11.0) | MAS, evaluator, tests, paper and slide builders |
+| Node.js | 18 or newer (tested on 24) | the web app (React + Vite) |
+| Google Chrome | optional | only for the paper's PDF preview |
+
+**2. Get the code**
+
+```powershell
+git clone https://github.com/Varshith-092006/MAS.git
+cd MAS
+```
+
+**3. Python environment and packages**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev,report,slides]"
+```
+
+- If `Activate.ps1` is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
+- `dev` adds the tests, `report` the paper figures and `slides` the presentation builder.
+- The first time code is scored, the MiniLM embedding model (about 90 MB) is downloaded once.
+
+**4. API key (only needed for live model runs)**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+- Put your Google AI Studio key in `PROVIDER_API_KEY` in `.env`.
+- Run `python scripts/list_models.py` and copy the exact Flash Lite model ID into `BENCH_MODEL`.
+- `.env` is git-ignored: never commit it, and never copy the key into any other file.
+
+**5. Check that everything works (no internet, no quota used)**
+
+```powershell
+$env:PYTHONUTF8 = "1"
+python -m pytest tests/ -q
+```
+
+Expected: `411 passed`. The tests never call the model.
+
+**6. Run the web app** (two terminals, both inside the `MAS` folder with `.venv` activated)
+
+```powershell
+# Terminal 1: API on port 8000
+uvicorn mas.api.main:app --port 8000
+```
+
+```powershell
+# Terminal 2: web app on port 3000
+cd frontend
+npm install
+npm run dev
+```
+
+- Open http://localhost:3000. The results pages read the committed benchmark files, so they work without an API key.
+- Generating a new project from a requirement needs the key from step 4.
+- If port 8000 is taken, start the API on another port and set `$env:MAS_API_PORT = "8001"` before `npm run dev`.
+
+**7. Rebuild the paper and the presentation decks (optional)**
+
+```powershell
+python paper/build_paper.py
+python presentation/deck_tools/build_review_decks.py
+```
+
+- The paper build writes `paper/MAS_paper.tex` and `paper/MAS_paper_overleaf.zip`.
+- To get the real IEEE PDF, upload the zip to Overleaf (New Project, then Upload Project) and recompile.
+- `paper/MAS_paper.pdf` is only a preview, and is made only if Chrome is installed.
+
+**8. ChatDev baseline (only to rerun ChatDev itself)**
+
+```powershell
+python scripts/setup_chatdev.py
+```
+
+This clones ChatDev into `external/ChatDev`, checks out the pinned commit and applies `patches/chatdev_local.patch`.
+The benchmark commands are in section 5 and in `RUN_FINAL.md`.
+
+---
+
 ## 1. Repository Layout
 
 ```

@@ -1221,3 +1221,18 @@ No numbers changed.
   - One author block per author, as the template asks.
   - No symbols in the abstract ("p below 0.0001", "percent").
   - Table I is defined at the start of the Experimental Setup, so the wide tables no longer end up on a page of their own after the references.
+
+## DEC-066 (2026-12-20) - Fresh-laptop setup guide, clickable paper links
+
+- **README**: new section 0 explains how to set up the project from scratch on a new laptop:
+  - tools to install, clone, virtual environment and packages;
+  - `.env`;
+  - the offline test run;
+  - starting the API and the web app;
+  - rebuilding the paper and decks;
+  - the optional ChatDev setup.
+- **pyproject.toml**:
+  - `uvicorn` was used to start the API but was not a dependency, so a fresh install could not start it; it is now a dependency.
+  - A new `slides` extra (python-pptx, pygments, pillow) holds what the deck builder needs.
+  - No runtime behaviour changes.
+- **Paper**: loads `hyperref` with `hidelinks`, so citations and table, figure and equation references are clickable while the IEEE look stays the same. If a conference's PDF checker rejects links, remove that one line in `paper/build_paper.py`.

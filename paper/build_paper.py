@@ -2,6 +2,7 @@
 
 Outputs (in paper/):
   MAS_paper.tex      IEEEtran LaTeX source (compile on Overleaf or with pdflatex)
+  MAS_paper_overleaf.zip  main.tex + figures, ready for Overleaf's Upload Project
   MAS_paper.pdf      two-column preview rendered with headless Chrome
   figures/*.png      architecture, quality and ablation figures
 
@@ -399,7 +400,7 @@ if IC_REPS:
     }
     yn = lambda b: "Met" if b else "Not met"  # noqa: E731
     B.append(("table", {
-        "caption": f"MAS vs iCoder-style baseline (our reimplementation), 20 tasks, {len(IC_REPS)} repeat(s); rules fixed before the runs",
+        "caption": f"MAS vs iCoder-style baseline (our reimplementation), 20 tasks, {len(IC_REPS)} repeat{'s' if len(IC_REPS) != 1 else ''}; rules fixed before the runs",
         "label": "tab:h2h", "wide": True,
         "head": ["Rule", "Measure", "MAS", "iCoder-style", "Test", "Verdict"],
         "rows": [
@@ -564,24 +565,63 @@ def tex_escape(s):
     s = s.replace("\\", r"\textbackslash{}")
     for a, b in [("&", r"\&"), ("%", r"\%"), ("$", r"\$"), ("#", r"\#"), ("_", r"\_"), ("{", r"\{"), ("}", r"\}")]:
         s = s.replace(a, b)
+    s = s.replace("<", r"$<$").replace(">", r"$>$")                 # plain < > print as ¡ ¿ in OT1 text
+    s = re.sub(r'"([^"]+)"', r"``\1''", s)                          # proper opening and closing quotes
+    s = re.sub(r"(?<![\w.\-])-(?=\d)", r"$-$", s)                    # minus sign for negative numbers
+    s = re.sub(r"(?<=\d)-(?=\d)", "--", s)                           # en dash in ranges (0.443--0.537, pp. 1--26)
     return s
 
 
 def tex_inline(s):
     s = tex_escape(s)
     s = re.sub(r"\[@(\d+)\]", lambda m: r"\cite{r" + m.group(1) + "}", s)
-    s = re.sub(r"\[ref:([a-z:]+)\]", lambda m: r"\ref{" + m.group(1) + "}", s)
+    s = re.sub(r"\[ref:([a-z0-9:]+)\]", lambda m: r"\ref{" + m.group(1) + "}", s)
     s = s.replace(" x ", r" $\times$ ").replace("d\\_z", r"$d_z$").replace("S\\_t - S\\_\\{t-1\\}", r"$S_t - S_{t-1}$")
     s = s.replace("R\\_f", r"$R_f$").replace("S\\_t", r"$S_t$")
+    s = s.replace("--help", r"\texttt{-{}-help}").replace("python main.py", r"\texttt{python main.py}")
+    s = s.replace("NotImplementedError", r"\texttt{NotImplemented\-Error}")
     return s
 
 
-tex = [r"\documentclass[conference]{IEEEtran}", r"\usepackage{graphicx,amsmath,booktabs}", r"\graphicspath{{figures/}}",
+def tex_cell(c):
+    c = str(c)
+    return "--" if c.strip() in ("-", "") and c.strip() else tex_inline(c)
+
+
+def tex_equation(eq):
+    """Long equations are split over two lines so they fit one IEEE column."""
+    if r"+ 0.10\,M" in eq:
+        eq = eq.replace("S_t =", "S_t &=", 1).replace(r"+ 0.10\,M", r"\\ &\quad + 0.10\,M", 1)
+        return r"\begin{equation}\begin{split}" + eq + r"\end{split}\end{equation}"
+    return r"\begin{equation}" + eq + r"\end{equation}"
+
+
+def tex_order(blocks):
+    """Wide tables float to the top of the next page; defining the held-out and ablation tables right after
+    the head-to-head table lets them share a page instead of leaving the last page half empty."""
+    blocks = list(blocks)
+    lab = lambda b: b[1].get("label") if b[0] == "table" else None
+    late = [b for b in blocks if lab(b) in ("tab:heldout", "tab:abl")]
+    anchor = next((i for i, b in enumerate(blocks) if lab(b) == "tab:h2h"), None)
+    if anchor is None or not late:
+        return blocks
+    rest = [b for b in blocks if b not in late]
+    i = rest.index(blocks[anchor]) + 1
+    return rest[:i] + late + rest[i:]
+
+
+AUTHOR_NAMES = [n for n, _ in AUTHORS]
+tex = [r"\documentclass[conference]{IEEEtran}", r"\usepackage[T1]{fontenc}", r"\usepackage{graphicx,amsmath,booktabs,cite}",
+       r"\graphicspath{{figures/}}",
+       r"\setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.1}",
+       r"\renewcommand{\topfraction}{0.85}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}",
        r"\begin{document}", r"\title{" + tex_escape(TITLE) + "}", r"\author{"]
-tex.append(r"\and ".join(r"\IEEEauthorblockN{" + n + r"}\IEEEauthorblockA{\textit{" + a + r"} \\ " + tex_escape(AFFIL) + "}" for n, a in AUTHORS))
+# All authors share one affiliation, so IEEE style lists the names once above a single affiliation block.
+tex.append(r"\IEEEauthorblockN{" + ", ".join(AUTHOR_NAMES[:-1]) + " and " + AUTHOR_NAMES[-1] + "}"
+           r"\IEEEauthorblockA{Department of Computer Science and Engineering \\ " + tex_escape(AFFIL) + "}")
 tex += ["}", r"\maketitle", r"\begin{abstract}" + tex_inline(ABSTRACT) + r"\end{abstract}",
         r"\begin{IEEEkeywords}" + KEYWORDS + r"\end{IEEEkeywords}"]
-for kind, payload in B:
+for kind, payload in tex_order(B):
     if kind == "h":
         tex.append(r"\section{" + payload + "}")
     elif kind == "h2":
@@ -589,19 +629,19 @@ for kind, payload in B:
     elif kind == "p":
         tex.append(tex_inline(payload) + "\n")
     elif kind == "eq":
-        tex.append(r"\begin{equation}" + payload[0] + r"\end{equation}")
+        tex.append(tex_equation(payload[0]))
     elif kind == "fig":
         fn, cap, lab, wide = payload
         env = "figure*" if wide else "figure"
         width = r"\textwidth" if wide else r"\columnwidth"
-        tex.append(rf"\begin{{{env}}}[t]\centering\includegraphics[width={width}]{{{fn}}}\caption{{{tex_inline(cap)}}}\label{{{lab}}}\end{{{env}}}")
+        tex.append(rf"\begin{{{env}}}[!t]\centering\includegraphics[width={width}]{{{fn}}}\caption{{{tex_inline(cap)}}}\label{{{lab}}}\end{{{env}}}")
     elif kind == "table":
         t = payload
         env = "table*" if t["wide"] else "table"
         cols = "l" + "c" * (len(t["head"]) - 1)
-        body = r" \\ ".join(" & ".join(tex_escape(c) for c in row) for row in t["rows"])
-        tex.append(rf"\begin{{{env}}}[t]\centering\caption{{{tex_escape(t['caption'])}}}\label{{{t['label']}}}\footnotesize"
-                   rf"\begin{{tabular}}{{{cols}}}\toprule " + " & ".join(tex_escape(h) for h in t["head"]) + r" \\ \midrule "
+        body = r" \\ ".join(" & ".join(tex_cell(c) for c in row) for row in t["rows"])
+        tex.append(rf"\begin{{{env}}}[!t]\centering\caption{{{tex_inline(t['caption'])}}}\label{{{t['label']}}}\footnotesize"
+                   rf"\begin{{tabular}}{{{cols}}}\toprule " + " & ".join(tex_cell(h) for h in t["head"]) + r" \\ \midrule "
                    + body + r" \\ \bottomrule\end{tabular}" + rf"\end{{{env}}}")
 tex.append(r"\begin{thebibliography}{99}")
 for i, r in enumerate(REFS, 1):
@@ -609,12 +649,19 @@ for i, r in enumerate(REFS, 1):
 tex += [r"\end{thebibliography}", r"\end{document}"]
 open(os.path.join(OUT, "MAS_paper.tex"), "w", encoding="utf-8").write("\n".join(tex))
 
+# Overleaf upload: main.tex plus the figures it uses (New Project > Upload Project, then Recompile).
+import zipfile  # noqa: E402
+with zipfile.ZipFile(os.path.join(OUT, "MAS_paper_overleaf.zip"), "w", zipfile.ZIP_DEFLATED) as _z:
+    _z.writestr("main.tex", "\n".join(tex))
+    for _fn in re.findall(r"includegraphics\[[^\]]*\]\{([^}]*)\}", "\n".join(tex)):
+        _z.write(os.path.join(FIG, _fn), "figures/" + _fn)
+
 
 # ------------------------------------------------------------------ HTML preview -> PDF
 def html_inline(s):
     s = html.escape(s, quote=False)
     s = re.sub(r"\[@(\d+)\]", r"[\1]", s)
-    s = re.sub(r"\[ref:([a-z:]+)\]", lambda m: labels.get(m.group(1), "?"), s)
+    s = re.sub(r"\[ref:([a-z0-9:]+)\]", lambda m: labels.get(m.group(1), "?"), s)
     s = s.replace("S_t - S_{t-1}", "S<sub>t</sub> &minus; S<sub>t&minus;1</sub>").replace("d_z", "d<sub>z</sub>")
     s = s.replace("R_f", "R<sub>f</sub>").replace("S_t", "S<sub>t</sub>").replace(" x ", " &times; ")
     return s

@@ -1,16 +1,31 @@
 \documentclass[conference]{IEEEtran}
-\usepackage[T1]{fontenc}
-\usepackage{graphicx,amsmath,booktabs,cite}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
 \graphicspath{{figures/}}
 \setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.1}
 \renewcommand{\topfraction}{0.85}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
 \begin{document}
 \title{Verify Before You Trust: A Cost-Bounded Multi-Agent System for Reliable Code Generation with a Small LLM}
 \author{
-\IEEEauthorblockN{K. Varshith, K. Sri Varshitha, P. Sravani and S. Karthik}\IEEEauthorblockA{Department of Computer Science and Engineering \\ R.V.R. \& J.C. College of Engineering (Autonomous), Chowdavaram, Guntur, India}
+\IEEEauthorblockN{K. Varshith}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\ \textit{R.V.R. \& J.C. College of Engineering} \\ Guntur, India}
+\and
+\IEEEauthorblockN{K. Sri Varshitha}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\ \textit{R.V.R. \& J.C. College of Engineering} \\ Guntur, India}
+\and
+\IEEEauthorblockN{P. Sravani}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\ \textit{R.V.R. \& J.C. College of Engineering} \\ Guntur, India}
+\and
+\IEEEauthorblockN{S. Karthik}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\ \textit{R.V.R. \& J.C. College of Engineering} \\ Guntur, India}
 }
 \maketitle
-\begin{abstract}Multi-agent systems built on large language models (LLMs) can turn a natural-language requirement into a software project, but their outputs are often not executable and their cost grows with every agent turn. We present MAS, a seven-role multi-agent system in which only four roles call the LLM; requirement routing, testing and the decision to stop are deterministic code. MAS grounds its reviewer in real execution evidence, repairs code in at most three rounds governed by an adaptive score, and passes context between agents through typed artifacts instead of chat history. We compare MAS with ChatDev and a single-agent baseline on 20 SRDD tasks (3 repeats, 180 official runs) using one pinned small model (gemini-3.5-flash-lite), identical inputs and a frozen evaluator implementing the Completeness, Executability, Consistency and Quality metrics of iCoder. MAS reaches a mean quality of 0.493 versus 0.103 for ChatDev (higher on 20 of 20 tasks, Wilcoxon p $<$ 0.0001) while using 70\% fewer tokens, and 0.493 versus 0.396 for the single agent (p = 0.03). The gains come almost entirely from executability: 59 of 60 MAS projects run, against 11 of 60 for ChatDev. Against our reimplementation of iCoder's workflow under the same conditions, MAS reaches similar quality (0.493 vs 0.497, p = 0.93) with 43\% fewer tokens and 55\% fewer LLM calls; by the decision rules we fixed in advance this is neither a win nor a demonstrated equivalence. On 20 held-out tasks the pattern repeats: similar quality (0.468 vs 0.479) with 32\% fewer tokens and every program running.\end{abstract}
+\begin{abstract}Multi-agent systems built on large language models (LLMs) can turn a natural-language requirement into a software project, but their outputs are often not executable and their cost grows with every agent turn. We present MAS, a seven-role multi-agent system in which only four roles call the LLM; requirement routing, testing and the decision to stop are deterministic code. MAS grounds its reviewer in real execution evidence, repairs code in at most three rounds governed by an adaptive score, and passes context between agents through typed artifacts instead of chat history. We compare MAS with ChatDev and a single-agent baseline on 20 SRDD tasks (3 repeats, 180 official runs) using one pinned small model (gemini-3.5-flash-lite), identical inputs and a frozen evaluator implementing the Completeness, Executability, Consistency and Quality metrics of iCoder. MAS reaches a mean quality of 0.493 versus 0.103 for ChatDev (higher on 20 of 20 tasks, Wilcoxon p below 0.0001) while using 70 percent fewer tokens, and 0.493 versus 0.396 for the single agent (p = 0.03). The gains come almost entirely from executability: 59 of 60 MAS projects run, against 11 of 60 for ChatDev. Against our reimplementation of iCoder's workflow under the same conditions, MAS reaches similar quality (0.493 vs 0.497, p = 0.93) with 43 percent fewer tokens and 55 percent fewer LLM calls; by the decision rules we fixed in advance this is neither a win nor a demonstrated equivalence. On 20 held-out tasks the pattern repeats: similar quality (0.468 vs 0.479) with 32 percent fewer tokens and every program running.\end{abstract}
 \begin{IEEEkeywords}multi-agent systems, large language models, code generation, software engineering automation, verification, ChatDev, iCoder\end{IEEEkeywords}
 \section{Introduction}
 LLM-based agents can now plan, write and revise code, and multi-agent frameworks such as ChatDev \cite{r1}, MetaGPT \cite{r2} and AutoGen \cite{r3} organise several role-playing agents into a software team. Recent work goes further: iCoder \cite{r4} embeds classical software engineering practice (iterative Sprints, architecture design, reverse dependency analysis and code review) into four LLM agents and reports higher quality than ChatDev on the SRDD benchmark. Two problems remain. First, quality is limited by whether the generated program runs at all, and agent teams that review their own work with the same LLM inherit its hallucinations \cite{r5}, \cite{r6}. Second, these gains are bought with many LLM calls: iCoder reports about 105,000 tokens per task with GPT-4o, 3.4 times ChatDev's \cite{r4}.
@@ -37,6 +52,7 @@ The Reviewer (one LLM call) receives the code together with the real evidence: e
 where T is the test pass rate, $R_f$, B and M are normalised Ruff, Bandit and Radon scores, V the review score, and C and E internal completeness and executability. The loop stops when the code is clean (no critical defect and every check passing), when the gain $S_t - S_{t-1}$ stays below 0.02 for two rounds, or after three rounds; the best-scoring round is shipped. From the second round the Developer receives only the changed files and their import-graph dependents, the latest five review findings and test diagnostics.
 
 \section{Experimental Setup}
+\begin{table*}[!t]\centering\caption{Main results on 20 SRDD tasks (3 repeats; mean per task, 95\% bootstrap CI)}\label{tab:main}\footnotesize\begin{tabular}{lccccccc}\toprule System & Quality (95\% CI) & Runs & Compl. & Consist. & Tokens/task & Calls/task & Time/task \\ \midrule MAS & 0.493 [0.443--0.537] & 59/60 & 0.982 & 0.493 & 13,956 & 4.5 & 39 s \\ Single agent & 0.396 [0.330--0.462] & 47/60 & 0.999 & 0.514 & 3,824 & 1.0 & 12 s \\ ChatDev & 0.103 [0.062--0.145] & 11/60 & 0.948 & 0.526 & 46,035 & 14.9 & 255 s \\ \bottomrule\end{tabular}\end{table*}
 Tasks. We use 20 tasks from SRDD \cite{r1}, four from each of five categories (Education, Work, Life, Game, Creation), frozen before the benchmark. Systems. MAS; ChatDev at a pinned commit, run as a separate process whose model calls pass through our logging proxy; and a single agent that writes the whole project in one call. Model. All systems use gemini-3.5-flash-lite through the same OpenAI-compatible endpoint at temperature 0 with an 8,192-token output cap; a run aborts if the provider serves a different model. Every system receives byte-identical requirement text plus the rule that the program must run with \texttt{python main.py}. We ran 3 repeats per task.
 
 Metrics. A frozen evaluator applies the iCoder metrics \cite{r4} identically to every project. Completeness is one minus the share of unimplemented functions found by an AST scan. Executability is 1 if a headless smoke run of the entry point exits cleanly within 45 s (command-line tools must also pass \texttt{-{}-help}). Consistency is the cosine similarity of all-MiniLM-L6-v2 sentence embeddings \cite{r12}, \cite{r13} of the requirement and the first 2,000 characters of code, clipped to [0, 1]. Quality is the product C $\times$ E $\times$ S, averaged over projects.
@@ -45,7 +61,6 @@ Metrics. A frozen evaluator applies the iCoder metrics \cite{r4} identically to 
 Protocol and statistics. The official result for each task, system and repeat is the first attempt without an infrastructure failure; provider outages are rerun, but poor code is never rerun. We report bootstrap 95\% confidence intervals (10,000 resamples) \cite{r14} and compare systems task by task with the two-sided Wilcoxon signed-rank test \cite{r15} and the paired effect size $d_z$.
 
 \section{Results}
-\begin{table*}[!t]\centering\caption{Main results on 20 SRDD tasks (3 repeats; mean per task, 95\% bootstrap CI)}\label{tab:main}\footnotesize\begin{tabular}{lccccccc}\toprule System & Quality (95\% CI) & Runs & Compl. & Consist. & Tokens/task & Calls/task & Time/task \\ \midrule MAS & 0.493 [0.443--0.537] & 59/60 & 0.982 & 0.493 & 13,956 & 4.5 & 39 s \\ Single agent & 0.396 [0.330--0.462] & 47/60 & 0.999 & 0.514 & 3,824 & 1.0 & 12 s \\ ChatDev & 0.103 [0.062--0.145] & 11/60 & 0.948 & 0.526 & 46,035 & 14.9 & 255 s \\ \bottomrule\end{tabular}\end{table*}
 \begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{fig_quality.png}\caption{Mean quality per system with 95\% bootstrap confidence intervals.}\label{fig:quality}\end{figure}
 Table \ref{tab:main} and Fig. \ref{fig:quality} summarise the comparison. MAS achieves the highest quality, 0.493, against 0.396 for the single agent and 0.103 for ChatDev. Consistency is almost identical across systems (0.493--0.526) and completeness is near 1, so the differences in quality come from executability: 59 of 60 MAS projects ran, against 47 of 60 for the single agent and 11 of 60 for ChatDev.
 

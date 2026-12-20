@@ -1216,3 +1216,8 @@ The paper compiled on Overleaf had several layout problems; all are fixed in `pa
 - The build also writes `paper/MAS_paper_overleaf.zip` (main.tex and its figures) for Overleaf.
 
 No numbers changed.
+- Follow-up (same day): the LaTeX now follows IEEE's official conference template (version 6/27/2024).
+  - Same preamble packages as the template.
+  - One author block per author, as the template asks.
+  - No symbols in the abstract ("p below 0.0001", "percent").
+  - Table I is defined at the start of the Experimental Setup, so the wide tables no longer end up on a page of their own after the references.

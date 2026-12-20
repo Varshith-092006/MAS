@@ -601,6 +601,11 @@ def tex_order(blocks):
     the head-to-head table lets them share a page instead of leaving the last page half empty."""
     blocks = list(blocks)
     lab = lambda b: b[1].get("label") if b[0] == "table" else None
+    main = next((b for b in blocks if lab(b) == "tab:main"), None)
+    setup = next((i for i, b in enumerate(blocks) if b == ("h", "Experimental Setup")), None)
+    if main is not None and setup is not None:
+        blocks.remove(main)
+        blocks.insert(setup + 1, main)  # a wide table prints one page after its definition
     late = [b for b in blocks if lab(b) in ("tab:heldout", "tab:abl")]
     anchor = next((i for i, b in enumerate(blocks) if lab(b) == "tab:h2h"), None)
     if anchor is None or not late:
@@ -610,16 +615,21 @@ def tex_order(blocks):
     return rest[:i] + late + rest[i:]
 
 
-AUTHOR_NAMES = [n for n, _ in AUTHORS]
-tex = [r"\documentclass[conference]{IEEEtran}", r"\usepackage[T1]{fontenc}", r"\usepackage{graphicx,amsmath,booktabs,cite}",
-       r"\graphicspath{{figures/}}",
+# Preamble and author blocks follow IEEE's official conference LaTeX template (version 6/27/2024).
+AFFIL_LINES = [r"\textit{Dept. of Computer Science and Engineering}", r"\textit{R.V.R. \& J.C. College of Engineering}",
+               "Guntur, India"]
+tex = [r"\documentclass[conference]{IEEEtran}", r"\IEEEoverridecommandlockouts",
+       r"\usepackage{cite}", r"\usepackage{amsmath,amssymb,amsfonts}", r"\usepackage{graphicx}", r"\usepackage{textcomp}",
+       r"\usepackage{xcolor}", r"\usepackage{booktabs}", r"\graphicspath{{figures/}}",
        r"\setcounter{dbltopnumber}{3}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.1}",
        r"\renewcommand{\topfraction}{0.85}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}",
        r"\begin{document}", r"\title{" + tex_escape(TITLE) + "}", r"\author{"]
-# All authors share one affiliation, so IEEE style lists the names once above a single affiliation block.
-tex.append(r"\IEEEauthorblockN{" + ", ".join(AUTHOR_NAMES[:-1]) + " and " + AUTHOR_NAMES[-1] + "}"
-           r"\IEEEauthorblockA{Department of Computer Science and Engineering \\ " + tex_escape(AFFIL) + "}")
-tex += ["}", r"\maketitle", r"\begin{abstract}" + tex_inline(ABSTRACT) + r"\end{abstract}",
+# One block per author, listed left to right (the template says names must not be grouped by affiliation).
+tex.append("\n\\and\n".join(r"\IEEEauthorblockN{" + n + r"}" + "\n" + r"\IEEEauthorblockA{" + r" \\ ".join(AFFIL_LINES) + "}"
+                             for n, _ in AUTHORS))
+# The template asks for no symbols or math in the abstract.
+ABSTRACT_TEX = ABSTRACT.replace("p < 0.0001", "p below 0.0001").replace("%", " percent")
+tex += ["}", r"\maketitle", r"\begin{abstract}" + tex_inline(ABSTRACT_TEX) + r"\end{abstract}",
         r"\begin{IEEEkeywords}" + KEYWORDS + r"\end{IEEEkeywords}"]
 for kind, payload in tex_order(B):
     if kind == "h":

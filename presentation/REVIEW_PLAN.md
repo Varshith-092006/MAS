@@ -1,16 +1,31 @@
 # MAS: plan for the remaining reviews (B-section, 2026-27)
 
-The project itself is finished: the system, the UI, the tests and the main benchmark (60 runs, DEC-049).
-What is left is extra evidence (more repeats, ablations), the paper and the documents.
+The project and all experiments are finished: 280 official runs on the main 20 tasks (DEC-059) and 120 on 20 held-out tasks (DEC-063).
+What is left: presenting at each review, the journal submission and the report.
 Each review below shows one new layer on top of the previous one, so nothing has to be built at the last minute.
 
 | Date | Event | What to show |
 |---|---|---|
 | 08-01-2027 | Review 3 | Full results with 3 repeats + ablation study + live demo |
-| 05-02-2027 | Review 4 | Paper draft (IEEE) + testing and validation + limitations |
+| 05-02-2027 | Review 4 | Held-out validation (20 new tasks) + paper draft (IEEE) + testing + limitations |
 | before April | Journal | Submit the paper (with the guide's approval) |
 | 26-04-2027 | Report | Project report (chapters below) |
 | 28-04-2027 | Internal presentation | Final deck + demo + paper status |
+
+## Decks (ready, built from the data)
+
+Each review shows progress on the previous one; the final deck ends with the result.
+
+| Review | Deck | Slides | Focus |
+|---|---|---|---|
+| Review 3 (08-01-2027) | `presentation/MAS_Review3_Results.pptx` | 16 | 3 repeats, paired tests, cost, ablations, iCoder-style head-to-head, demo |
+| Review 4 (05-02-2027) | `presentation/MAS_Review4_Paper_Validation.pptx` | 13 | Feature checklist, held-out test on 20 new tasks, testing, limitations, paper |
+| Internal (28-04-2027) | `presentation/MAS_Final_Presentation.pptx` | 34 | Complete project, all results, ending on the final result |
+
+Every deck has 2×2 code slides (Review 3: 2, Review 4: 2, final: 4) with real excerpts and line numbers, rendered by
+`presentation/deck_tools/code_images.py` from the current code. Rebuild all three: `python presentation/deck_tools/build_review_decks.py`. The paper (`python paper/build_paper.py`) now
+includes the held-out replication (Table "Held-out replication"). The project report (26-04-2027) is left until the
+college template is available; the chapter sources are listed below.
 
 ## Before 21 Dec 2026 (while Claude Pro is still active)
 
@@ -19,7 +34,7 @@ Everything below is already in the repository and runs without any AI help:
 - `python scripts/run_december_experiments.py --model gemini-3.5-flash-lite`: restarts the experiments where they stopped (safe to run again; it skips finished runs).
 - `python paper/build_paper.py`: rebuilds the paper (`paper/MAS_paper.tex` and `paper/MAS_paper.pdf`) from `results.csv`.
 - `python scripts/make_report.py` and `python scripts/make_dashboard.py`: rebuild the result reports.
-- `pytest tests/ -q`: 375 tests, about 7 minutes.
+- `pytest tests/ -q`: 411 tests, about 3-10 minutes.
 - Progress log: `logs/december_experiments.log`.
 
 Keep the laptop on and plugged in until the log says "All requested steps processed".
@@ -34,7 +49,7 @@ Goal: show that the result is not luck.
 4. Ablation study A1-A4: which design choice matters most (Table IV, Fig. 3).
 5. Results by category (Table III).
 6. Live demo: run one requirement in the UI, open the generated program with "Run Program".
-7. Expected questions: see `presentation/review_QA.md` (16 answered questions).
+7. Expected questions: see `presentation/review_QA.md` (20 answered questions).
 
 Source of every number: `python paper/build_paper.py` prints them, and the paper tables are generated from the same file.
 
@@ -43,10 +58,11 @@ Source of every number: `python paper/build_paper.py` prints them, and the paper
 Goal: show the work is ready to publish.
 
 1. The paper (`paper/MAS_paper.pdf`): structure, contributions, results.
-2. Testing: 375 automated tests, no network calls in tests, frozen evaluator, fair-comparison rules (same model, same text, same token measurement).
-3. Threats to validity and limitations (paper section VI, `PAPER_MAPPING.md` "Honest gaps").
-4. Comparison with iCoder's published numbers (indicative only: different model and tasks).
-5. Plan for submission: target journal chosen with the guide.
+2. Held-out test: 20 new tasks, rules fixed first (DEC-062, DEC-063).
+3. Testing: 411 automated tests, no network calls in tests, frozen evaluator, fair-comparison rules (same model, same text, same token measurement).
+4. Threats to validity and limitations (paper section VI, `PAPER_MAPPING.md` "Honest gaps").
+5. Comparison with iCoder's published numbers (indicative only: different model and tasks).
+6. Plan for submission: target journal chosen with the guide.
 
 Journal: the college asks for a reputed journal. Pick it with the guide (Scopus-indexed or UGC-CARE listed). Check the
 journal's own template; the `.tex` uses the IEEE conference class and can be moved to another class. Upload

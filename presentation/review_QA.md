@@ -698,3 +698,27 @@ All of these come from the same files: the paper, the review deck and the web da
 - **What we can say:** "Against our iCoder-style reimplementation, under identical conditions, MAS reached the same quality with 43% fewer tokens and 55% fewer LLM calls. With 20 tasks we cannot prove the qualities are equal, and MAS was not better."
 - **What we must not say:** "MAS beats iCoder" or "MAS beats the iCoder-style baseline".
 - **In simple words:** both systems wrote equally good programs, but MAS needed about half the work to do it. That is a real result about efficiency, not a win on quality.
+
+## Q19. Did the feature checklist improve MAS? What are the held-out results, in plain English?
+
+- **What we tested:** MAS with two new changes (a feature checklist and format repair) against the iCoder-style baseline on **20 brand-new SRDD tasks**, 3 repeats each, 120 runs. The tasks and the rules were fixed and committed before any run (DEC-062); the results are in DEC-063.
+- **Results:**
+  - every program of both systems ran (60/60 each), and every feature MAS planned was really implemented;
+  - quality 0.468 vs 0.479, p = 0.52, each system better on 10 of the 20 tasks: no significant difference;
+  - MAS used 32% fewer tokens (15,357 vs 22,738) and 54% fewer LLM calls (4.6 vs 9.9), p < 0.001;
+  - quality per 1,000 tokens 0.0362 vs 0.0228.
+- **Verdict, as fixed in advance:** neither "beats" nor "matches at lower cost" holds, because the lower end of the 95% CI (−0.060) is below the −0.05 margin.
+- **Did it improve?**
+  - reliability, yes: 60/60 programs ran and completeness was 1.000 (before: 59/60 and 0.982);
+  - quality against the iCoder-style baseline, no: the gap stayed small (−0.011 here, −0.004 before);
+  - caution: the two task sets differ, so the comparison of "before" and "after" is not a controlled test of the changes.
+- **One sentence for the review:** on 20 new tasks MAS wrote programs as good as the iCoder-style approach, with no significant difference, using a third fewer tokens and half the LLM calls, and every program ran.
+
+## Q20. Can MAS still be improved to beat the iCoder approach?
+
+- **Honest answer:** possibly a little, but proving it is hard.
+- **Why:** both systems already produce complete programs that run, so Quality now equals Consistency (how closely the code's meaning matches the requirement). The gap is about 0.01, and a proof would need a consistent gain of about +0.03 to +0.05 on new tasks.
+- **Code length is not the reason:** iCoder-style programs are not much longer (254 vs 233 lines), and length barely relates to the score.
+- **What could help (untested):** turning the requirement into user stories first, as iCoder does, or checking that each requirement sentence is handled by real code. Both add an LLM call, which reduces MAS's main advantage, and each needs another 20 new tasks and about 2 days of quota to test fairly.
+- **Not allowed:** copying requirement words into comments or names to raise the score (rule 3).
+- **What we chose:** to report the defensible result — similar quality at about half the cost, shown on two independent task sets — instead of tuning for a last-minute win.
